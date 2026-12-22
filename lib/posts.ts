@@ -58,10 +58,11 @@ export async function listPosts(params: ListParams): Promise<{
   if (params.editoria && params.editoria !== 'tudo') where.editoriaSlug = params.editoria;
   if (params.regiao) where.regiaoSlug = params.regiao;
   if (params.q) {
+    // MySQL: a collation padrão já ignora maiúsculas/minúsculas
     where.OR = [
-      { title: { contains: params.q, mode: 'insensitive' } },
-      { excerpt: { contains: params.q, mode: 'insensitive' } },
-      { body: { contains: params.q, mode: 'insensitive' } },
+      { title: { contains: params.q } },
+      { excerpt: { contains: params.q } },
+      { body: { contains: params.q } },
     ];
   }
 

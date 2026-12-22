@@ -1,6 +1,5 @@
 // Gazeta de Alphaville — modelo de dados do pipeline SECOM.
-// Postgres em produção (Vercel + Supabase). Migrar de/para outro Postgres
-// é só trocar DATABASE_URL. Editorias e regiões NÃO são tabelas: vêm da
+// MySQL/MariaDB da hospedagem Hostinger (desde 12/2026; antes Postgres no Neon). Editorias e regiões NÃO são tabelas: vêm da
 // taxonomia (lib/taxonomia.json), a fonte da verdade — posts referenciam
 // seus slugs.
 
@@ -9,9 +8,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 enum PostStatus {
@@ -39,14 +37,14 @@ enum ClassificationMethod {
 model IngestEmail {
   id          String       @id @default(cuid())
   messageId   String       @unique @map("message_id") // idempotência (header Message-ID)
-  fromAddr    String       @map("from_addr")
-  subject     String
-  bodyText    String       @map("body_text")
-  bodyHtml    String?      @map("body_html")
-  attachments Json         @default("[]")
-  rawHeaders  Json         @default("{}") @map("raw_headers")
+  fromAddr    String       @map("from_addr") @db.VarChar(512)
+  subject     String       @db.Text
+  bodyText    String       @map("body_text") @db.LongText
+  bodyHtml    String?      @map("body_html") @db.LongText
+  attachments Json
+  rawHeaders  Json         @map("raw_headers")
   status      EmailStatus  @default(received)
-  error       String?
+  error       String?      @db.Text
   receivedAt  DateTime     @default(now()) @map("received_at")
 
   classification Classification?
@@ -77,12 +75,12 @@ model Classification {
 model Post {
   id           String     @id @default(cuid())
   slug         String     @unique
-  title        String
-  excerpt      String
-  body         String
+  title        String     @db.Text
+  excerpt      String     @db.Text
+  body         String     @db.LongText
   editoriaSlug String     @map("editoria_slug")
   regiaoSlug   String     @map("regiao_slug")
-  coverImageUrl String?   @map("cover_image_url")
+  coverImageUrl String?   @map("cover_image_url") @db.Text
   author       String     @default("Redação Gazeta")
   source       String     @default("SECOM · Prefeitura de Santana de Parnaíba")
   readTimeMin  Int        @map("read_time_min")
@@ -112,9 +110,9 @@ model NewsletterSubscriber {
 /// Foto anexa de e-mail da SECOM, armazenada no banco e servida em /api/media/{id}.
 model MediaAsset {
   id        String   @id @default(cuid())
-  filename  String?
+  filename  String?  @db.VarChar(512)
   mime      String
-  bytes     Bytes
+  bytes     Bytes    @db.LongBlob
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("media_asset")
