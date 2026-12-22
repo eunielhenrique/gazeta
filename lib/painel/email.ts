@@ -61,3 +61,34 @@ export function emailSenhaTrocada(para: string, nome: string) {
   return enviar(para, 'A senha do painel da Gazeta foi trocada', modelo('Senha trocada', p),
     `A senha do seu acesso ao painel da Gazeta foi trocada em ${quando}. Se não foi você, use "Esqueci minha senha".`);
 }
+
+export function emailConvite(para: string, nome: string, quem: string, papel: string, link: string) {
+  const p = `<p style="font-size:15px;line-height:1.5;margin:0 0 20px">Olá, ${esc(nome)}. ${esc(quem)} colocou você na equipe do painel da Gazeta de Alphaville como <b>${esc(papel)}</b>.</p>
+<p style="margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#080808;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">Criar minha senha</a></p>
+<p style="font-size:13px;color:#667085;margin:0">O link vale por 7 dias e só funciona uma vez. Depois, entre em gazetadealphaville.com.br/admin com este e-mail.</p>`;
+  return enviar(para, 'Seu acesso ao painel da Gazeta de Alphaville', modelo('Bem-vindo à equipe', p),
+    `${quem} colocou você na equipe do painel da Gazeta como ${papel}. Crie sua senha em: ${link} (vale 7 dias).`);
+}
+
+/** Newsletter: envia em lotes de até 100 (API batch da Resend). Devolve quantos foram. */
+export async function enviarNewsletter(itens: { para: string; assunto: string; html: string; texto: string; sair: string }[]) {
+  const c = await configObter<CfgEmail>('email', {});
+  if (!c.key || !c.de) throw new Error('E-mail do site não configurado.');
+  const de = c.de.replace(/<[^>]+>/, '<newsletter@gazetadealphaville.com.br>');
+  let enviados = 0;
+  for (let i = 0; i < itens.length; i += 100) {
+    const lote = itens.slice(i, i + 100).map((x) => ({
+      from: de, to: [x.para], subject: x.assunto, html: x.html, text: x.texto,
+      headers: { 'List-Unsubscribe': `<${x.sair}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    }));
+    const r = await fetch('https://api.resend.com/emails/batch', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(lote),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) throw new Error(`Parou depois de ${enviados} envios: ${(await r.text()).slice(0, 200)}`);
+    enviados += lote.length;
+  }
+  return enviados;
+}

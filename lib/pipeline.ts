@@ -138,7 +138,10 @@ export async function ingestEmail(raw: RawEmail): Promise<IngestOutcome> {
   // Sem foto anexa (nota, comunicado) fica null: a capa de fallback por
   // editoria é resolvida na leitura (lib/cover.ts), na marca de cada domínio.
   const cover = raw.attachments?.find((a) => a.mime?.startsWith('image/'))?.url ?? null;
-  const willPublish = decision.action === 'publish';
+  // painel > Releases: com a publicação automática desligada, tudo entra como "para revisar"
+  const modo = await prisma.config.findUnique({ where: { chave: 'releases' } }).catch(() => null);
+  const automatico = (modo?.valor as { automatico?: boolean } | null)?.automatico !== false;
+  const willPublish = decision.action === 'publish' && automatico;
 
   const post = await prisma.post.create({
     data: {
@@ -150,7 +153,7 @@ export async function ingestEmail(raw: RawEmail): Promise<IngestOutcome> {
       regiaoSlug: result.regiao,
       coverImageUrl: cover,
       readTimeMin: readTimeMin(cleanBody),
-      status: decision.postStatus,
+      status: willPublish ? decision.postStatus : decision.postStatus === 'published' ? 'review' : decision.postStatus,
       confidence: result.score,
       emailId: email.id,
       publishedAt: willPublish ? (raw.receivedAt ?? new Date()) : null,

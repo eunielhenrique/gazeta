@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import RelatedCard from '@/components/RelatedCard';
-import { getPostBySlug } from '@/lib/posts';
+import { getExtrasNoticia, getPostBySlug } from '@/lib/posts';
 import { regiaoNome } from '@/lib/taxonomy';
 import { bodyParagraphs } from '@/lib/format';
 import { getBrand } from '@/lib/brand';
@@ -16,17 +16,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const data = await getPostBySlug(slug);
   if (!data) return {};
   const { post } = data;
-  const brand = await getBrand();
+  const [brand, x] = await Promise.all([getBrand(), getExtrasNoticia(slug)]);
+  const titulo = x?.seoTitulo || post.title;
+  const descricao = x?.seoDescricao || post.excerpt;
   return {
-    title: `${post.title} — ${brand.name}`,
-    description: post.excerpt,
-    openGraph: { title: post.title, description: post.excerpt, images: post.cover_image_url ? [post.cover_image_url] : [] },
+    title: `${titulo} — ${brand.name}`,
+    description: descricao,
+    openGraph: { title: titulo, description: descricao, type: 'article', images: post.cover_image_url ? [post.cover_image_url] : [] },
+    twitter: { card: 'summary_large_image', title: titulo, description: descricao },
   };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [data, pub] = await Promise.all([getPostBySlug(slug), publicidadeSite()]);
+  const [data, pub, extras] = await Promise.all([getPostBySlug(slug), publicidadeSite(), getExtrasNoticia(slug)]);
   if (!data) notFound();
   const { post, related } = data;
 
@@ -43,14 +46,28 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </Link>
           <h1 className="gz-d-post" style={{ fontSize: 44.8, fontWeight: 600, lineHeight: '46.6px', letterSpacing: '-0.8px', color: 'var(--ink)', textWrap: 'balance' }}>{post.title}</h1>
           <div style={{ fontSize: 14, color: 'var(--mute)', marginTop: 24, paddingBottom: 24, borderBottom: '1px solid var(--hairline)' }}>
+            {extras?.colunista && (
+              <Link href={`/colunista/${extras.colunista.slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginRight: 14, verticalAlign: 'middle', color: 'var(--ink)', fontWeight: 600 }}>
+                {extras.colunista.foto && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={extras.colunista.foto} alt="" width={32} height={32} style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+                )}
+                {extras.colunista.nome}
+              </Link>
+            )}
             {post.date} · {post.read_time_min} min de leitura
           </div>
         </div>
         <div className="gz-container" style={{ maxWidth: 1040, margin: '0 auto', padding: '0 32px' }}>
           <div style={{ aspectRatio: '16/9', borderRadius: 'var(--r-md)', overflow: 'hidden', background: '#eee' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.cover_image_url ?? ''} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img src={post.cover_image_url ?? ''} alt={extras?.legenda || post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
+          {(extras?.legenda || extras?.credito) && (
+            <div style={{ fontSize: 13, color: 'var(--mute)', marginTop: 8, lineHeight: '18px' }}>
+              {extras?.legenda}{extras?.legenda && extras?.credito ? ' ' : ''}{extras?.credito && <span>Foto: {extras.credito}</span>}
+            </div>
+          )}
         </div>
       </section>
 
@@ -64,6 +81,19 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <span style={{ fontSize: 14, color: 'var(--mute)', marginRight: 4 }}>Fonte:</span>
           <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--body)' }}>{post.source || `SECOM · Prefeitura de ${sourceCity}`}</span>
         </div>
+        {extras?.colunista && (
+          <Link href={`/colunista/${extras.colunista.slug}`} style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 28, padding: 20, border: '1px solid var(--hairline)', borderRadius: 'var(--r-md)' }}>
+            {extras.colunista.foto && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={extras.colunista.foto} alt="" width={64} height={64} style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
+            )}
+            <span>
+              <span style={{ display: 'block', fontSize: 12, fontWeight: 600, letterSpacing: '0.6px', textTransform: 'uppercase', color: 'var(--mute)' }}>Coluna</span>
+              <span style={{ display: 'block', fontSize: 18, fontWeight: 600, color: 'var(--ink)' }}>{extras.colunista.nome}</span>
+              {extras.colunista.bio && <span style={{ display: 'block', fontSize: 14, lineHeight: '21px', color: 'var(--body)', marginTop: 4 }}>{extras.colunista.bio}</span>}
+            </span>
+          </Link>
+        )}
         {pub.banner.itens.length > 0 && (
           <div style={{ marginTop: 32 }}>
             <BannerSlide banner={{ ...pub.banner, tamanho: 'grande' }} lugar="materia" />

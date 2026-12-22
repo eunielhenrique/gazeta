@@ -4,13 +4,17 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getBrand } from '@/lib/brand';
 import { configObter, publicidadeSite } from '@/lib/publicidade';
+import { carregarTaxonomia } from '@/lib/taxonomy';
+import { rodapeInfo } from '@/lib/posts';
 import { Contador, PlantaoBar, Popup } from '@/components/Publicidade';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [brand, pub, ga] = await Promise.all([
+  await carregarTaxonomia();
+  const [brand, pub, ga, rodape] = await Promise.all([
     getBrand(),
     publicidadeSite(),
     configObter<{ medicao?: string }>('ga', {}).catch(() => ({ medicao: undefined })),
+    rodapeInfo(),
   ]);
   // Google Analytics: o código G-... é salvo no painel (Números > Conectar Google Analytics)
   const medicao = ga.medicao && /^(G|GT|GTM)-[A-Z0-9]{4,16}$/.test(ga.medicao) ? ga.medicao : '';
@@ -22,7 +26,7 @@ export default async function PublicLayout({ children }: { children: React.React
       </Suspense>
       <PlantaoBar itens={pub.plantao} />
       {children}
-      <Footer brand={brand} />
+      <Footer brand={brand} paginas={rodape.paginas} colunistas={rodape.colunistas} />
       <Popup popup={pub.popup} />
       <Suspense fallback={null}>
         <Contador />

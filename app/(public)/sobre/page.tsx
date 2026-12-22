@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import { EDITORIAS, TAXONOMIA_VERSAO } from '@/lib/taxonomy';
 import { getBrand } from '@/lib/brand';
+import PaginaFixa from '@/components/PaginaFixa';
+import { paginaPublicada } from '@/lib/posts';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand();
@@ -11,7 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SobrePage() {
-  const brand = await getBrand();
+  const [brand, pagina] = await Promise.all([getBrand(), paginaPublicada('sobre')]);
+  // escrita no painel (Páginas fixas) tem prioridade sobre o texto padrão
+  if (pagina) return <PaginaFixa rotulo="Expediente" titulo={pagina.titulo} corpo={pagina.corpo} />;
   return (
     <section className="gz-container" style={{ maxWidth: 820, margin: '0 auto', padding: '64px 32px 80px' }}>
       <span style={{ display: 'block', fontSize: 15, fontWeight: 500, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--body-mid)', marginBottom: 16 }}>Expediente</span>

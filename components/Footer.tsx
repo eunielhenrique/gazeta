@@ -3,7 +3,8 @@ import Image from 'next/image';
 import { EDITORIAS } from '@/lib/taxonomy';
 import type { Brand } from '@/lib/brand';
 
-export default function Footer({ brand }: { brand: Brand }) {
+export default function Footer({ brand, paginas = [], colunistas = false }: { brand: Brand; paginas?: string[]; colunistas?: boolean }) {
+  const pg = (slug: string, alt: string) => (paginas.includes(slug) ? `/${slug}` : alt);
   const cols: { label: string; links: { label: string; href: string }[] }[] = [
     { label: 'Editorias', links: EDITORIAS.map((e) => ({ label: e.nome, href: `/editoria/${e.slug}` })) },
     {
@@ -11,8 +12,9 @@ export default function Footer({ brand }: { brand: Brand }) {
       links: [
         { label: 'Sobre', href: '/sobre' },
         { label: 'Newsletter', href: '/newsletter' },
-        { label: 'Anuncie', href: '/sobre' },
-        { label: 'Contato', href: '/sobre' },
+        ...(colunistas ? [{ label: 'Colunistas', href: '/colunistas' }] : []),
+        { label: 'Anuncie', href: pg('anuncie', '/sobre') },
+        { label: 'Contato', href: pg('contato', '/sobre') },
       ],
     },
     {
@@ -58,7 +60,7 @@ export default function Footer({ brand }: { brand: Brand }) {
           <span style={{ fontSize: 14, color: f.muted }}>© {new Date().getFullYear()} {brand.name}. Todos os direitos reservados.</span>
           <div style={{ display: 'flex', gap: 20 }}>
             {['Termos de uso', 'Privacidade', 'Cookies'].map((l) => (
-              <Link key={l} href="/sobre" style={{ fontSize: 14, color: f.muted }}>
+              <Link key={l} href={l === 'Termos de uso' ? '/sobre' : pg('privacidade', '/sobre')} style={{ fontSize: 14, color: f.muted }}>
                 {l}
               </Link>
             ))}

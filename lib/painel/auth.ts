@@ -72,14 +72,16 @@ export function mascarar(email: string): string {
   return (u.length <= 2 ? u[0] + '*' : u.slice(0, 2) + '***') + '@' + d;
 }
 
-export type Eu = { id: number; usuario: string; nome: string; email: string | null; csrf: string; sessaoId: string };
+export type Papel = 'admin' | 'editor' | 'reporter';
+export type Eu = { id: number; usuario: string; nome: string; email: string | null; papel: Papel; csrf: string; sessaoId: string };
 
 export async function sessaoAtual(req: Request): Promise<Eu | null> {
   const token = lerCookie(req, COOKIE);
   if (!token || token.length < 20) return null;
   const s = await prisma.painelSessao.findUnique({ where: { id: sha(token) }, include: { usuario: true } });
   if (!s || s.expiraEm < new Date() || !s.usuario.ativo) return null;
-  return { id: s.usuario.id, usuario: s.usuario.usuario, nome: s.usuario.nome, email: s.usuario.email, csrf: s.csrf, sessaoId: s.id };
+  const papel = (['admin', 'editor', 'reporter'].includes(s.usuario.papel) ? s.usuario.papel : 'reporter') as Papel;
+  return { id: s.usuario.id, usuario: s.usuario.usuario, nome: s.usuario.nome, email: s.usuario.email, papel, csrf: s.csrf, sessaoId: s.id };
 }
 
 export async function exigirSessao(req: Request, grava: boolean): Promise<Eu> {
@@ -199,8 +201,7 @@ export async function esqueci(req: Request, email: string) {
   const token = randomBytes(32).toString('base64url');
   await prisma.painelCodigo.deleteMany({ where: { usuarioId: u.id, tipo: 'reset' } });
   await prisma.painelCodigo.create({ data: { id: sha(token), usuarioId: u.id, tipo: 'reset', expiraEm: new Date(Date.now() + RESET_MIN * 60_000) } });
-  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || 'gazetadealphaville.com.br';
-  const base = /^(gazetadealphaville\.com\.br|aaah\.com\.br|localhost:\d+)$/.test(host) ? `${host.startsWith('localhost') ? 'http' : 'https'}://${host}` : 'https://gazetadealphaville.com.br';
+  const base = baseDe(req);
   try { await emailRedefinir(u.email, u.nome, `${base}/admin#redefinir=${token}`); } catch (err) { console.error('[painel] e-mail de nova senha', err); }
   return { ok: true };
 }
@@ -210,7 +211,7 @@ export async function redefinir(req: Request, token: string, nova: string) {
   const trava = await travaPorIp(req);
   if (nova.length < SENHA_MIN) throw new ErroPainel(`A nova senha precisa ter pelo menos ${SENHA_MIN} caracteres.`);
   const c = token ? await prisma.painelCodigo.findUnique({ where: { id: sha(token) }, include: { usuario: true } }) : null;
-  if (!c || c.tipo !== 'reset' || c.usadoEm || c.expiraEm < new Date() || !c.usuario.ativo) {
+  if (!c || !['reset', 'convite'].includes(c.tipo) || c.usadoEm || c.expiraEm < new Date() || !c.usuario.ativo) {
     await trava.falhou();
     throw new ErroPainel('Este link venceu ou já foi usado. Peça outro em "Esqueci minha senha".', 410);
   }
@@ -241,4 +242,22 @@ export async function trocarSenha(eu: Eu, atual: string, nova: string) {
   await prisma.painelUsuario.update({ where: { id: eu.id }, data: { senhaHash: await hashSenha(nova) } });
   await sairDosOutros(eu);
   if (u.email) emailSenhaTrocada(u.email, u.nome).catch(() => {});
+}
+
+export function baseDe(req: Request) {
+  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || 'gazetadealphaville.com.br';
+  return /^(gazetadealphaville\.com\.br|aaah\.com\.br|localhost:\d+)$/.test(host) ? `${host.startsWith('localhost') ? 'http' : 'https'}://${host}` : 'https://gazetadealphaville.com.br';
+}
+
+/** Convite para a equipe: link de uso único (7 dias) para a pessoa criar a própria senha. */
+export async function criarConvite(req: Request, usuarioId: number): Promise<string> {
+  const token = randomBytes(32).toString('base64url');
+  await prisma.painelCodigo.deleteMany({ where: { usuarioId, tipo: { in: ['reset', 'convite'] } } });
+  await prisma.painelCodigo.create({ data: { id: sha(token), usuarioId, tipo: 'convite', expiraEm: new Date(Date.now() + 7 * 24 * 3600_000) } });
+  return `${baseDe(req)}/admin#redefinir=${token}`;
+}
+
+/** Senha aleatória que ninguém sabe (até a pessoa usar o convite). */
+export async function senhaAleatoriaHash() {
+  return hashSenha(randomBytes(24).toString('base64url'));
 }

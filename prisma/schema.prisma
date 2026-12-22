@@ -90,6 +90,10 @@ model Post {
   emailId      String?    @unique @map("email_id")
   email        IngestEmail? @relation(fields: [emailId], references: [id], onDelete: SetNull)
   publishedAt  DateTime?  @map("published_at")
+  seoTitulo    String?    @map("seo_titulo") @db.VarChar(120)
+  seoDescricao String?    @map("seo_descricao") @db.VarChar(320)
+  colunistaId  Int?       @map("colunista_id")
+  criadoPorId  Int?       @map("criado_por_id") // usuário do painel que criou (repórter só edita as dele)
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
@@ -113,6 +117,10 @@ model MediaAsset {
   filename  String?  @db.VarChar(512)
   mime      String
   bytes     Bytes    @db.LongBlob
+  credito   String?  @db.VarChar(160)
+  legenda   String?  @db.VarChar(300)
+  largura   Int?
+  altura    Int?
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("media_asset")
@@ -128,6 +136,7 @@ model PainelUsuario {
   nome      String         @db.VarChar(120)
   senhaHash String         @map("senha_hash") @db.VarChar(255)
   ativo     Boolean        @default(true)
+  papel     String         @default("admin") @db.VarChar(10) // admin | editor | reporter
   criadoEm  DateTime       @default(now()) @map("criado_em")
   sessoes   PainelSessao[]
   codigos   PainelCodigo[]
@@ -232,4 +241,44 @@ model EventoDia {
   @@id([dia, tipo, alvo])
   @@index([tipo, dia])
   @@map("evento_dia")
+}
+
+/** Histórico do painel: quem fez o quê e quando. */
+model PainelLog {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int?     @map("usuario_id")
+  nome      String   @db.VarChar(120)
+  acao      String   @db.VarChar(40)  // criou | editou | publicou | excluiu | ...
+  tipo      String   @db.VarChar(20)  // materia | banner | popup | capa | usuario | pagina | ...
+  alvoId    String?  @map("alvo_id") @db.VarChar(64)
+  titulo    String   @default("") @db.VarChar(300)
+  em        DateTime @default(now())
+
+  @@index([em])
+  @@index([tipo, alvoId])
+  @@map("painel_log")
+}
+
+/** Colunistas: assinatura com foto e bio nas matérias de opinião. */
+model Colunista {
+  id     Int     @id @default(autoincrement())
+  slug   String  @unique @db.VarChar(120)
+  nome   String  @db.VarChar(120)
+  foto   String  @default("") @db.VarChar(512)
+  bio    String  @default("") @db.Text
+  ativo  Boolean @default(true)
+  ordem  Int     @default(0)
+
+  @@map("colunista")
+}
+
+/** Páginas fixas do site (Expediente, Anuncie, Fale conosco...). */
+model Pagina {
+  slug         String   @id @db.VarChar(60)
+  titulo       String   @db.VarChar(160)
+  corpo        String   @db.LongText
+  publicada    Boolean  @default(false)
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  @@map("pagina")
 }

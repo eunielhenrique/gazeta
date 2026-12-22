@@ -207,6 +207,22 @@ table.tab{width:100%;border-collapse:collapse;font-size:13.5px}
 .graf{position:relative}
 .graf svg{display:block;width:100%;height:220px}
 .graf .dica{position:absolute;pointer-events:none;background:var(--noite);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;opacity:0;transition:opacity .08s}
+.badge{margin-left:auto;background:#D8070C;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;line-height:16px}
+.email-txt{white-space:pre-wrap;font-size:14px;line-height:1.55;max-height:60vh;overflow:auto;background:#FAFAFA;border:1px solid var(--linha);border-radius:10px;padding:14px}
+.capa-it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--linha)}.capa-it:last-child{border-bottom:0}
+.capa-t{flex:1;min-width:0}.capa-t b{display:block;font-size:14px;color:var(--noite);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capa-t small{color:var(--mudo);font-size:12px}
+.capa-pos{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mudo);width:112px}.capa-pos.man{color:#D8070C}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.fotos.pequenas{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:62vh;overflow:auto}
+.foto-it{border:1px solid var(--linha);border-radius:10px;overflow:hidden;background:#fff;padding:0;cursor:pointer;text-align:left}.foto-it:hover{border-color:#080808}
+.foto-it img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#F4F4F5}.foto-it span{display:block;font-size:12px;color:var(--mudo);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foto-det{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.foto-det img{width:100%;border-radius:10px;background:#F4F4F5}@media(max-width:760px){.foto-det{grid-template-columns:1fr}}
+.tax-it{display:grid;grid-template-columns:auto 1fr auto 52px 38px;align-items:center;gap:8px;margin-bottom:8px}#tCid .tax-it{grid-template-columns:1fr auto 52px 38px}.tax-it input[type=text]{min-width:0}.tax-vago{width:38px}.tax-it input[type=color]{width:40px;height:38px;border:1px solid var(--linha2);border-radius:8px;padding:2px;background:#fff;flex:none}
+.tax-n{font-size:12px;color:var(--mudo);width:52px;text-align:right;flex:none}
+.prev-news{width:100%;height:560px;border:1px solid var(--linha);border-radius:10px;background:#f4f4f5}
+details.seo{border:1px solid var(--linha);border-radius:10px;padding:12px 14px;margin-bottom:16px}details.seo summary{cursor:pointer;font-weight:600;color:var(--noite)}
+.serp{border:1px solid var(--linha);border-radius:10px;padding:12px;font-family:Arial,sans-serif}.serp small{display:block;color:#4d5156;font-size:12px}.serp b{display:block;color:#1a0dab;font-size:18px;font-weight:400;margin:2px 0}.serp span{color:#4d5156;font-size:13px;line-height:1.45}
+.zap{display:flex;gap:10px;border:1px solid var(--linha);border-radius:10px;padding:8px;background:#F0F2F5;font-family:Arial,sans-serif}.zap img{width:84px;height:84px;object-fit:cover;border-radius:6px;flex:none}
+.zap small{display:block;color:#667085;font-size:11px}.zap b{display:block;font-size:14px;color:#111;margin:2px 0}.zap span{font-size:12px;color:#475467}
 .aviso-ga{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:var(--r);color:#7A2E0E;font-size:13.5px;margin-bottom:16px}
 .aviso-ga ol{margin:6px 0 0 18px}
 </style>
@@ -217,7 +233,7 @@ table.tab{width:100%;border-collapse:collapse;font-size:13.5px}
 (() => {
 'use strict';
 const API = '/api/painel';
-let CSRF = '', EU = null, EDITORIAS = [], CIDADES = [], ABA = 'lista';
+let CSRF = '', EU = null, EDITORIAS = [], CIDADES = [], COLUNISTAS = [], ABA = 'lista';
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -358,32 +374,58 @@ const IC = {
   mais: '<path d="M12 5v14M5 12h14"/>',
   arte: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  releases: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  capa: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  fotos: '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect x="6" y="2" width="16" height="16" rx="2"/>',
+  colunistas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  tags: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  paginas: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+  email: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  historico: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+  equipe: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-const TITULOS = { lista: 'Matérias', artes: 'Criar arte', plantao: 'Plantão', banner: 'Banners', popup: 'Pop-ups', numeros: 'Números', senha: 'Trocar senha' };
+const TITULOS = { lista: 'Matérias', releases: 'Releases recebidos', capa: 'Capa do site', artes: 'Criar arte', plantao: 'Plantão', biblioteca: 'Biblioteca de fotos',
+  colunistas: 'Colunistas', taxonomia: 'Editorias e cidades', paginas: 'Páginas fixas', newsletter: 'Newsletter',
+  banner: 'Banners', popup: 'Pop-ups', numeros: 'Números', historico: 'Histórico', equipe: 'Equipe', senha: 'Minha conta' };
+const PAPEIS = { admin: 'Administrador', editor: 'Editor', reporter: 'Repórter' };
+const ehEditor = () => EU && EU.papel !== 'reporter';
+const ehAdmin = () => EU && EU.papel === 'admin';
+let PENDENTES = 0;
 
 function topo() {
-  const item = (ir, aba, nome, icone) => `<a href="#" data-ir="${ir}" class="${ABA === aba ? 'ativa' : ''}">${ic(icone)}${nome}</a>`;
+  const item = (ir, aba, nome, icone, extra = '') => `<a href="#" data-ir="${ir}" class="${ABA === aba ? 'ativa' : ''}">${ic(icone)}${nome}${extra}</a>`;
   const ini = String(EU.nome || EU.usuario || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const badge = PENDENTES ? `<span class="badge" title="${PENDENTES} para revisar">${PENDENTES > 99 ? '99+' : PENDENTES}</span>` : '';
   return `<div class="veu" id="veu"></div>
   <aside class="lateral" aria-label="Menu do painel">
     <a href="#" class="lat-marca" data-ir="lista"><img src="/assets/gazeta/logo-ink.png" alt="Gazeta"><span>Painel</span></a>
     <nav class="lat-nav">
       <div class="lat-sec">Conteúdo</div>
       ${item('lista', 'lista', 'Matérias', 'materias')}
+      ${ehEditor() ? item('releases', 'releases', 'Releases', 'releases', badge) : ''}
+      ${ehEditor() ? item('capa', 'capa', 'Capa do site', 'capa') : ''}
       ${item('artes', 'artes', 'Criar arte', 'arte')}
-      ${item('plantao', 'plantao', 'Plantão', 'plantao')}
-      <div class="lat-sec">Publicidade</div>
+      ${ehEditor() ? item('plantao', 'plantao', 'Plantão', 'plantao') : ''}
+      ${item('biblioteca', 'biblioteca', 'Biblioteca de fotos', 'fotos')}
+      ${ehEditor() ? `<div class="lat-sec">Portal</div>
+      ${item('colunistas', 'colunistas', 'Colunistas', 'colunistas')}
+      ${item('taxonomia', 'taxonomia', 'Editorias e cidades', 'tags')}
+      ${item('paginas', 'paginas', 'Páginas fixas', 'paginas')}
+      ${item('newsletter', 'newsletter', 'Newsletter', 'email')}` : ''}
+      ${ehAdmin() ? `<div class="lat-sec">Publicidade</div>
       ${item('banners', 'banner', 'Banners', 'banners')}
-      ${item('popups', 'popup', 'Pop-ups', 'popups')}
-      <div class="lat-sec">Desempenho</div>
+      ${item('popups', 'popup', 'Pop-ups', 'popups')}` : ''}
+      <div class="lat-sec">Gestão</div>
       ${item('numeros', 'numeros', 'Números', 'numeros')}
+      ${ehEditor() ? item('historico', 'historico', 'Histórico', 'historico') : ''}
+      ${ehAdmin() ? item('equipe', 'equipe', 'Equipe', 'equipe') : ''}
     </nav>
     <div class="lat-pe">
       <a href="/" target="_blank" rel="noopener">${ic('site')}Ver o site</a>
-      <a href="#" data-ir="senha" class="${ABA === 'senha' ? 'ativa' : ''}">${ic('senha')}Trocar senha</a>
-      <div class="eu"><span class="avatar">${esc(ini)}</span><div><div class="n">${esc(EU.nome)}</div><div class="u">${esc(EU.usuario || '')}</div></div>
+      <a href="#" data-ir="senha" class="${ABA === 'senha' ? 'ativa' : ''}">${ic('senha')}Minha conta</a>
+      <div class="eu"><span class="avatar">${esc(ini)}</span><div><div class="n">${esc(EU.nome)}</div><div class="u">${esc(PAPEIS[EU.papel] || EU.usuario || '')}</div></div>
         <button class="sair" id="sair" title="Sair" aria-label="Sair">${ic('sair')}</button></div>
     </div>
   </aside>
@@ -403,21 +445,23 @@ function ligarTopo() {
   document.getElementById('veu').onclick = fechar;
 }
 
+const TELAS = { plantao: () => telaPlantao(), numeros: () => telaNumeros(), artes: () => telaArtes(), releases: () => telaReleases(), capa: () => telaCapa(),
+  biblioteca: () => telaBiblioteca(), colunistas: () => telaColunistas(), taxonomia: () => telaTaxonomia(), paginas: () => telaPaginas(),
+  newsletter: () => telaNewsletter(), historico: () => telaHistorico(), equipe: () => telaEquipe() };
+
 function ir(tela, id) {
   window.onbeforeunload = null; window.onresize = null;
   document.body.classList.remove('menu-aberto');
   window.scrollTo(0, 0);
   ABA = ['banners', 'banner'].includes(tela) ? 'banner' : ['popups', 'popup'].includes(tela) ? 'popup'
-    : ['plantao', 'numeros', 'senha', 'artes'].includes(tela) ? tela : 'lista';
+    : (TELAS[tela] || tela === 'senha') ? tela : 'lista';
   if (tela === 'banners' || tela === 'popups') { history.replaceState(null, '', '#' + tela); telaAnuncios(ABA); return; }
   if (tela === 'banner' || tela === 'popup') { history.replaceState(null, '', '#' + tela + '-' + (id || 'novo')); telaAnuncio(tela, id); return; }
-  if (tela === 'plantao') { history.replaceState(null, '', '#plantao'); telaPlantao(); return; }
-  if (tela === 'numeros') { history.replaceState(null, '', '#numeros'); telaNumeros(); return; }
-  if (tela === 'artes') { history.replaceState(null, '', '#artes'); telaArtes(); return; }
+  if (TELAS[tela]) { history.replaceState(null, '', '#' + tela); TELAS[tela](); return; }
   if (tela === 'lista') { history.replaceState(null, '', '#'); telaLista(); }
   else if (tela === 'nova') { history.replaceState(null, '', '#nova'); telaEditor(null); }
   else if (tela === 'editar') { history.replaceState(null, '', '#editar-' + id); telaEditor(id); }
-  else if (tela === 'senha') telaSenha();
+  else if (tela === 'senha') { history.replaceState(null, '', '#senha'); telaSenha(); }
 }
 
 // ── Lista + plantão ──
@@ -487,14 +531,14 @@ async function telaLista() {
       el.innerHTML = posts.map(p => {
         const agendada = p.status === 'publicado' && new Date(p.publicado_em).getTime() > agora;
         const selo = p.status === 'rascunho' ? '<span class="selo ras">Rascunho</span>' : p.status === 'revisao' ? '<span class="selo agen">Para revisar</span>' : p.status === 'arquivada' ? '<span class="selo ras">Arquivada</span>' : agendada ? '<span class="selo agen">Agendada</span>' : '<span class="selo pub">No ar</span>';
-        const dest = p.destaque === 'principal' ? '<span class="selo dest">Destaque principal</span>' : '';
+        const dest = p.destaque === 'principal' ? '<span class="selo dest">Manchete</span>' : '';
         return `<div class="item">
           <img src="${esc(p.capa || '/capa-padrao.svg')}" alt="" loading="lazy">
           <div><div class="t">${esc(p.titulo)}</div>
             <div class="m">${selo}${dest}${esc(p.editoria_nome)} · ${esc(p.cidade_nome)} · ${fmtData(p.publicado_em)} · por ${esc(p.autor)}</div></div>
           <div class="acoes">
             ${p.status === 'publicado' && !agendada ? `<a class="btn" href="/noticia/${esc(p.slug)}" target="_blank" rel="noopener">Ver</a>` : ''}
-            <button class="btn escuro" data-editar="${esc(p.id)}">Editar</button>
+            ${ehEditor() || (p.criado_por === EU.id && p.status !== 'publicado') ? `<button class="btn escuro" data-editar="${esc(p.id)}">Editar</button>` : ''}
           </div></div>`;
       }).join('');
       el.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => ir('editar', b.dataset.editar));
@@ -524,7 +568,9 @@ async function reduzirFoto(arquivo) {
 async function telaEditor(id) {
   app.innerHTML = topo() + `<main><div class="vazio">Carregando...</div></main>`;
   ligarTopo();
-  let p = { id: '', titulo: '', linha_fina: '', corpo: '', editoria: '', cidade: '', autor: EU.nome || 'Redação Gazeta', fonte: '', imagem: '', destaque: 'normal', status: 'publicado', publicado_em: '' };
+  const rep = !ehEditor();
+  let p = { id: '', titulo: '', linha_fina: '', corpo: '', editoria: '', cidade: '', autor: EU.nome || 'Redação Gazeta', fonte: '', imagem: '', lugar_capa: 'normal', status: rep ? 'revisao' : 'publicado', publicado_em: '',
+    seo_titulo: '', seo_descricao: '', colunista: 0, credito: '' };
   if (id) { try { p = (await api('obter', { params: { id } })).post; } catch (e) { aviso(e.message, true); return ir('lista'); } }
   const op = (lista, sel) => '<option value="">Escolha...</option>' + lista.map(v => `<option value="${esc(v.slug)}" ${v.slug === sel ? 'selected' : ''}>${esc(v.nome)}</option>`).join('');
   app.querySelector('main').innerHTML = `
@@ -543,37 +589,52 @@ async function telaEditor(id) {
         <div class="campo"><label for="cidade">Cidade *</label><select id="cidade">${op(CIDADES, p.cidade)}</select></div>
         <div class="campo"><label for="autor">Autor</label><input type="text" id="autor" maxlength="80" value="${esc(p.autor)}"></div>
       </div>
+      ${COLUNISTAS.length || p.colunista ? `<div class="campo"><label for="colunista">Coluna</label><select id="colunista"><option value="0">Não é coluna (matéria normal)</option>${COLUNISTAS.map(c => `<option value="${c.id}" ${c.id === p.colunista ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>
+        <div class="ajuda">Escolha o colunista quando o texto for de opinião: o site mostra a foto e a bio dele.</div></div>` : ''}
       <div class="campo"><label>Foto principal</label>
         <div class="foto" id="foto" tabindex="0" role="button" aria-label="Escolher foto">
           <img id="fprev" class="${p.imagem ? '' : 'oculto'}" src="${esc(p.imagem || '')}" alt="">
           <div id="ftxt">${p.imagem ? 'Clique para trocar a foto' : 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'}</div>
           <input type="file" id="farq" accept="image/jpeg,image/png,image/webp" class="oculto">
         </div>
-        <div class="linha" style="margin-top:8px"><button type="button" class="btn" id="fart">${ic('arte')}Criar arte para o Instagram</button>
+        <div class="linha" style="margin-top:8px"><button type="button" class="btn" id="fbib">${ic('fotos')}Escolher da biblioteca</button><button type="button" class="btn" id="fart">${ic('arte')}Criar arte para o Instagram</button>
         <button type="button" class="btn perigo ${p.imagem ? '' : 'oculto'}" id="frem">Remover foto</button>
-        <span class="ajuda">Use fotos reais da cidade. Sem foto, o site gera uma capa com a cor da editoria.</span></div></div>
+        <span class="ajuda">Use fotos reais da cidade. Sem foto, o site gera uma capa com a cor da editoria.</span></div>
+        <div class="campo ${p.imagem ? '' : 'oculto'}" id="fcredc" style="margin:10px 0 0"><label for="fcred">Crédito da foto</label><input type="text" id="fcred" maxlength="160" value="${esc(p.credito || '')}" placeholder="Ex.: Divulgação/Prefeitura de Barueri"></div></div>
       <div class="campo"><label for="corpo">Texto da matéria</label>
         <textarea id="corpo" class="corpo" placeholder="Escreva o texto. Deixe uma linha em branco entre um parágrafo e outro.">${esc(p.corpo)}</textarea></div>
       <div class="campo"><label for="fonte">Fonte</label><input type="text" id="fonte" maxlength="120" value="${esc(p.fonte)}" placeholder="Ex.: SECOM · Prefeitura de Barueri. Em branco: Redação"></div>
+      <details class="seo" ${p.seo_titulo || p.seo_descricao ? 'open' : ''}><summary>Google e redes sociais (SEO)</summary>
+        <div class="grade g2" style="margin-top:12px">
+          <div><div class="campo"><label for="seo_titulo">Título para o Google</label><input type="text" id="seo_titulo" maxlength="120" value="${esc(p.seo_titulo)}" placeholder="Em branco: usa o título da matéria"><div class="cont" id="cst"></div></div>
+            <div class="campo"><label for="seo_descricao">Descrição</label><textarea id="seo_descricao" maxlength="320" style="min-height:80px" placeholder="Em branco: usa a linha fina. Ideal: até 155 caracteres.">${esc(p.seo_descricao)}</textarea><div class="cont" id="csd"></div></div></div>
+          <div><div class="ajuda" style="margin:0 0 6px">Como aparece no Google</div><div class="serp" id="serp"></div>
+            <div class="ajuda" style="margin:12px 0 6px">Como aparece no WhatsApp e no Facebook</div><div class="zap" id="zap"></div></div>
+        </div></details>
       <div class="grade g3">
-        <div class="campo"><label for="destaque">Lugar na capa</label><select id="destaque">
-          <option value="normal" ${p.destaque === 'normal' ? 'selected' : ''}>Lista de notícias</option>
-          <option value="principal" ${p.destaque === 'principal' ? 'selected' : ''}>Destaque principal (abre a capa)</option></select>
-          <div class="ajuda">Só uma matéria fica como destaque principal.</div></div>
+        ${rep ? '' : `<div class="campo"><label for="lugar_capa">Lugar na capa</label><select id="lugar_capa">
+          <option value="normal" ${p.lugar_capa === 'normal' ? 'selected' : ''}>Lista de notícias</option>
+          <option value="fixa" ${p.lugar_capa === 'fixa' ? 'selected' : ''}>Fixada na capa</option>
+          <option value="manchete" ${p.lugar_capa === 'manchete' ? 'selected' : ''}>Manchete (abre a capa)</option></select>
+          <div class="ajuda">A ordem das fixadas se ajusta em Capa do site.</div></div>`}
         <div class="campo"><label for="status">Situação</label><select id="status">
+          ${rep ? `<option value="revisao" ${p.status !== 'rascunho' ? 'selected' : ''}>Enviar para revisão do editor</option>
+          <option value="rascunho" ${p.status === 'rascunho' ? 'selected' : ''}>Rascunho (só eu vejo e continuo depois)</option>` : `
           <option value="publicado" ${p.status === 'publicado' ? 'selected' : ''}>Publicar</option>
           <option value="rascunho" ${p.status === 'rascunho' ? 'selected' : ''}>Rascunho (não aparece no site)</option>
-          ${p.status === 'revisao' ? '<option value="revisao" selected>Para revisar (não aparece no site)</option>' : ''}
-          ${p.status === 'arquivada' ? '<option value="arquivada" selected>Arquivada (não aparece no site)</option>' : ''}</select></div>
+          <option value="revisao" ${p.status === 'revisao' ? 'selected' : ''}>Para revisar (não aparece no site)</option>
+          ${p.status === 'arquivada' ? '<option value="arquivada" selected>Arquivada (não aparece no site)</option>' : ''}`}</select></div>
         <div class="campo"><label for="publicado_em">Data e hora</label><input type="datetime-local" id="publicado_em" value="${isoParaLocal(p.publicado_em)}">
           <div class="ajuda">Data no futuro: a matéria só entra no ar nesse horário.</div></div>
       </div>
       <div class="barra-edit">
-        ${id ? '<button type="button" class="btn perigo" id="excluir" style="margin-right:auto">Excluir matéria</button>' : ''}
+        ${id && !rep ? '<button type="button" class="btn perigo" id="excluir" style="margin-right:auto">Excluir matéria</button>' : ''}
         <button type="button" class="btn" data-ir="lista">Cancelar</button>
         <button type="submit" class="btn prim" id="salvar">${id ? 'Salvar alterações' : 'Salvar'}</button>
       </div>
-    </form>`;
+    </form>
+    ${id && !rep ? '<div class="bloco" style="margin-top:16px"><div class="bloco-cab"><div><h2>Histórico desta matéria</h2></div></div><div class="bloco-corpo" id="hMat"><div class="ajuda" style="margin:0">Carregando...</div></div></div>' : ''}`;
+  if (id && !rep) api('historico_materia', { params: { id } }).then(r => { const el = document.getElementById('hMat'); if (el) el.innerHTML = tabelaG('<th>Quando</th><th>Quem</th><th>Ação</th><th>Título</th>', linhasLog(r.itens, false), 'Sem registros (o histórico começou a contar em 22/12/2026).'); }).catch(() => {});
   app.querySelectorAll('main [data-ir]').forEach(a => a.onclick = e => { e.preventDefault(); ir(a.dataset.ir); });
   const f = document.getElementById('f');
   let imagem = p.imagem, alterado = false;
@@ -592,6 +653,7 @@ async function telaEditor(id) {
       const r = await api('foto', { metodo: 'POST', form: fd });
       imagem = r.imagem; alterado = true;
       prev.src = imagem; prev.classList.remove('oculto'); rem.classList.remove('oculto'); txt.textContent = 'Clique para trocar a foto';
+      document.getElementById('fcredc').classList.remove('oculto'); document.getElementById('fcred').value = '';
     } catch (e) { aviso(e.message, true); txt.textContent = imagem ? 'Clique para trocar a foto' : 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'; }
   };
   caixa.onclick = () => arq.click();
@@ -601,6 +663,22 @@ async function telaEditor(id) {
   caixa.ondragleave = () => caixa.classList.remove('arrastando');
   caixa.ondrop = e => { e.preventDefault(); caixa.classList.remove('arrastando'); enviar(e.dataTransfer.files[0]); };
   rem.onclick = () => { imagem = ''; alterado = true; prev.classList.add('oculto'); rem.classList.add('oculto'); txt.textContent = 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'; };
+  document.getElementById('fbib').onclick = () => escolherFoto(x => {
+    imagem = x.url; alterado = true; prev.src = imagem; prev.classList.remove('oculto'); rem.classList.remove('oculto'); txt.textContent = 'Clique para trocar a foto';
+    document.getElementById('fcredc').classList.remove('oculto'); document.getElementById('fcred').value = x.credito || '';
+  });
+  // prévia do Google e do WhatsApp
+  const ST = document.getElementById('seo_titulo'), SD = document.getElementById('seo_descricao');
+  const prevSeo = () => {
+    const t = ST.value.trim() || tit.value.trim() || 'Título da matéria', dsc = SD.value.trim() || document.getElementById('linha_fina').value.trim() || 'A descrição aparece aqui.';
+    const cort = (x, n) => x.length > n ? x.slice(0, n - 1) + '…' : x;
+    document.getElementById('serp').innerHTML = `<small>gazetadealphaville.com.br › noticia</small><b>${esc(cort(t + ' — Gazeta de Alphaville', 62))}</b><span>${esc(cort(dsc, 158))}</span>`;
+    document.getElementById('zap').innerHTML = `${imagem ? `<img src="${esc(imagem)}" alt="">` : ''}<div><small>gazetadealphaville.com.br</small><b>${esc(cort(t, 80))}</b><span>${esc(cort(dsc, 110))}</span></div>`;
+    const c1 = document.getElementById('cst'), c2 = document.getElementById('csd');
+    c1.textContent = ST.value.length + ' caracteres' + (ST.value.length > 60 ? ' (o Google corta depois de ~60)' : ''); c1.className = 'cont' + (ST.value.length > 60 ? ' alerta' : '');
+    c2.textContent = SD.value.length + ' caracteres' + (SD.value.length > 155 ? ' (o Google corta depois de ~155)' : ''); c2.className = 'cont' + (SD.value.length > 155 ? ' alerta' : '');
+  };
+  f.addEventListener('input', prevSeo); document.getElementById('fbib').addEventListener('click', () => setTimeout(prevSeo, 50)); prevSeo();
   document.getElementById('fart').onclick = () => {
     const lf = document.getElementById('linha_fina').value.trim();
     abrirArteModal({ titulo: tit.value, apoio: lf.length <= 110 ? lf : '', cidade: nomeCid(document.getElementById('cidade').value), editoria: nomeEd(document.getElementById('editoria').value), postId: p.id && p.status === 'publicado' ? p.id : 0, imagem });
@@ -615,11 +693,15 @@ async function telaEditor(id) {
     const b = document.getElementById('salvar'); b.disabled = true; b.textContent = 'Salvando...';
     try {
       const dados = { id: p.id, titulo: v('titulo'), linha_fina: v('linha_fina'), corpo: v('corpo'), editoria: v('editoria'), cidade: v('cidade'), autor: v('autor'),
-        fonte: v('fonte'), imagem, destaque: v('destaque'), status: v('status'), publicado_em: localParaIso(v('publicado_em')) };
+        fonte: v('fonte'), imagem, status: v('status'), publicado_em: localParaIso(v('publicado_em')),
+        lugar_capa: rep ? undefined : v('lugar_capa'), seo_titulo: v('seo_titulo'), seo_descricao: v('seo_descricao'),
+        colunista: document.getElementById('colunista') ? +v('colunista') : 0 };
       const r = await api('salvar', { metodo: 'POST', dados });
+      const mid = (imagem || '').match(/\/api\/media\/([\w-]+)/);
+      if (mid && v('fcred').trim() !== (p.imagem === imagem ? (p.credito || '') : '')) await api('biblioteca_editar', { metodo: 'POST', dados: { id: mid[1], credito: v('fcred') } }).catch(() => {});
       alterado = false;
       const noAr = r.post.status === 'publicado' && new Date(r.post.publicado_em).getTime() <= Date.now();
-      aviso(r.post.status === 'rascunho' ? 'Rascunho salvo.' : noAr ? 'Matéria publicada no site.' : 'Matéria agendada.');
+      aviso(r.post.status === 'rascunho' ? 'Rascunho salvo.' : r.post.status === 'revisao' ? 'Enviada para revisão.' : r.post.status === 'arquivada' ? 'Matéria arquivada.' : noAr ? 'Matéria publicada no site.' : 'Matéria agendada.');
       ir('lista');
     } catch (err) { aviso(err.message, true); b.disabled = false; b.textContent = id ? 'Salvar alterações' : 'Salvar'; }
   };
@@ -761,7 +843,9 @@ async function telaAnuncio(tipo, id) {
         <button type="button" class="btn" data-ir="${tipo}s">Cancelar</button>
         <button type="submit" class="btn prim" id="salvar">${id ? 'Salvar alterações' : 'Salvar'}</button>
       </div>
-    </form>`;
+    </form>
+    ${id && !rep ? '<div class="bloco" style="margin-top:16px"><div class="bloco-cab"><div><h2>Histórico desta matéria</h2></div></div><div class="bloco-corpo" id="hMat"><div class="ajuda" style="margin:0">Carregando...</div></div></div>' : ''}`;
+  if (id && !rep) api('historico_materia', { params: { id } }).then(r => { const el = document.getElementById('hMat'); if (el) el.innerHTML = tabelaG('<th>Quando</th><th>Quem</th><th>Ação</th><th>Título</th>', linhasLog(r.itens, false), 'Sem registros (o histórico começou a contar em 22/12/2026).'); }).catch(() => {});
   app.querySelectorAll('main [data-ir]').forEach(b => b.onclick = e => { e.preventDefault(); ir(b.dataset.ir); });
   const f = document.getElementById('f');
   let imagem = a.imagem, alterado = false, dims = { largura: +a.largura || 0, altura: +a.altura || 0 };
@@ -1008,6 +1092,469 @@ async function abrirConexaoGA(recarregar) {
   };
 }
 
+// ── Utilidades das telas do portal ──
+const tabelaG = (cab, linhas, vazio) => `<div class="rolar"><table class="tab"><thead><tr>${cab}</tr></thead><tbody>${linhas || `<tr><td class="sem" colspan="9">${vazio}</td></tr>`}</tbody></table></div>`;
+function abrirModal(titulo, html, largura = 640) {
+  const fundo = document.createElement('div');
+  fundo.className = 'modal-fundo';
+  fundo.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" style="max-width:${largura}px">
+    <div class="linha" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px"><h2>${esc(titulo)}</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
+    <div data-corpo>${html}</div></div>`;
+  document.body.appendChild(fundo);
+  document.body.style.overflow = 'hidden';
+  const tecla = ev => { if (ev.key === 'Escape') fechar(); };
+  const fechar = () => { fundo.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tecla); };
+  document.addEventListener('keydown', tecla);
+  fundo.querySelector('[data-fechar]').onclick = fechar;
+  fundo.onclick = ev => { if (ev.target === fundo) fechar(); };
+  return { el: fundo.querySelector('[data-corpo]'), fechar, $: id => fundo.querySelector('#' + id) };
+}
+const icLixo = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+const icSobe = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+const icDesce = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+async function copiar(t, msg) { try { await navigator.clipboard.writeText(t); aviso(msg || 'Copiado.'); } catch (e) { aviso('Selecione e copie.', true); } }
+
+// ── Releases recebidos ──
+async function telaReleases() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Releases recebidos</h1><p>Os comunicados que as assessorias mandam por e-mail viram matérias sozinhos. Aqui você vê o que chegou, revisa e decide.</p></div></div>
+    <div class="card" id="rModo" style="margin-bottom:16px"><div class="ajuda" style="margin:0">Carregando...</div></div>
+    <div class="seg" id="rFiltro" style="margin-bottom:12px">
+      <button type="button" data-f="revisar" class="on">Para revisar</button><button type="button" data-f="">Todos</button><button type="button" data-f="publicados">Publicados</button><button type="button" data-f="descartados">Descartados</button></div>
+    <div class="lista" id="rLista"><div class="vazio">Carregando...</div></div>
+  </main>`;
+  ligarTopo();
+  let filtro = 'revisar';
+  const carregar = async () => {
+    const el = document.getElementById('rLista'); if (!el) return;
+    try {
+      const r = await api('releases', { params: { filtro } });
+      PENDENTES = r.revisar;
+      const b = document.querySelector('[data-ir="releases"] .badge');
+      if (b) { if (r.revisar) b.textContent = r.revisar; else b.remove(); }
+      document.getElementById('rModo').innerHTML = `<div class="linha" style="justify-content:space-between;align-items:center;gap:16px">
+        <div style="flex:1;min-width:240px"><h2 style="font-size:16px">${r.automatico ? 'Publicação automática ligada' : 'Tudo passa pela revisão'}</h2>
+          <div class="ajuda" style="margin:4px 0 0">${r.automatico ? 'Release com boa classificação entra no ar sozinho; os de baixa confiança ficam em "Para revisar".' : 'Nenhum release entra no ar sem alguém da equipe publicar.'}</div></div>
+        <label class="chk" style="height:auto"><input type="checkbox" id="rAuto" ${r.automatico ? 'checked' : ''}> Publicar sozinho</label></div>`;
+      document.getElementById('rAuto').onchange = async ev => {
+        try { await api('releases_modo', { metodo: 'POST', dados: { automatico: ev.target.checked } }); aviso(ev.target.checked ? 'Releases voltam a entrar no ar sozinhos.' : 'A partir de agora, todo release espera revisão.'); carregar(); }
+        catch (e) { aviso(e.message, true); ev.target.checked = !ev.target.checked; }
+      };
+      if (!r.itens.length) { el.innerHTML = `<div class="vazio">${filtro === 'revisar' ? 'Nada esperando revisão.' : 'Nenhum release aqui.'}</div>`; return; }
+      el.innerHTML = r.itens.map(x => {
+        const st = x.post ? x.post.status : '';
+        const selo = x.situacao === 'discarded' ? '<span class="selo ras">Descartado</span>' : st === 'published' ? '<span class="selo pub">No ar</span>' : st === 'review' || st === 'draft' ? '<span class="selo agen">Para revisar</span>' : '<span class="selo ras">Sem matéria</span>';
+        return `<div class="item" style="grid-template-columns:1fr auto">
+          <div><div class="t">${esc(x.post ? x.post.titulo : x.assunto)}</div>
+            <div class="m">${selo}${esc(x.editoria || 'Sem editoria')}${x.confianca != null ? ` · confiança ${x.confianca}%` : ''} · recebido ${fmtData(x.recebido_em)} · ${esc(x.de)}</div></div>
+          <div class="acoes">
+            <button class="btn" data-ver="${esc(x.id)}">E-mail</button>
+            ${x.post ? `<button class="btn" data-ed="${esc(x.post.id)}">Editar</button>` : ''}
+            ${x.post && st !== 'published' && x.situacao !== 'discarded' ? `<button class="btn escuro" data-pub="${esc(x.id)}">Publicar</button>` : ''}
+            ${x.situacao !== 'discarded' ? `<button class="btn ic perigo" data-desc="${esc(x.id)}" title="Descartar" aria-label="Descartar">${icLixo}</button>` : ''}
+          </div></div>`;
+      }).join('');
+      el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => ir('editar', b.dataset.ed));
+      el.querySelectorAll('[data-ver]').forEach(b => b.onclick = async () => {
+        try { const e = await api('release', { params: { id: b.dataset.ver } });
+          abrirModal(e.assunto, `<div class="ajuda" style="margin:0 0 12px">De ${esc(e.de)} · ${fmtData(e.recebido_em)}</div><div class="email-txt">${esc(e.texto)}</div>`, 760);
+        } catch (err) { aviso(err.message, true); }
+      });
+      const decidir = async (id, acao) => {
+        try { await api('release_decidir', { metodo: 'POST', dados: { id, acao } }); aviso(acao === 'publicar' ? 'Matéria publicada.' : 'Release descartado.'); carregar(); } catch (e) { aviso(e.message, true); }
+      };
+      el.querySelectorAll('[data-pub]').forEach(b => b.onclick = () => decidir(b.dataset.pub, 'publicar'));
+      el.querySelectorAll('[data-desc]').forEach(b => b.onclick = () => { if (confirm('Descartar este release? A matéria dele sai do site (fica arquivada).')) decidir(b.dataset.desc, 'descartar'); });
+    } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
+  };
+  document.querySelectorAll('#rFiltro button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#rFiltro button').forEach(x => x.classList.toggle('on', x === b)); filtro = b.dataset.f; carregar();
+  });
+  carregar();
+}
+
+// ── Capa do site ──
+async function telaCapa() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Capa do site</h1><p>Escolha quais matérias abrem a página inicial e em que ordem. A capa gira em slides de 3: uma grande e duas ao lado. O que não está fixado segue embaixo, da mais nova para a mais antiga.</p></div>
+      <button class="btn prim" id="cSalvar">Salvar capa</button></div>
+    <div class="duas" style="align-items:start">
+      <div class="bloco"><div class="bloco-cab"><div><h2>Fixadas</h2><p id="cCont"></p></div></div><div class="bloco-corpo" id="cFix"></div></div>
+      <div class="bloco"><div class="bloco-cab"><div><h2>Publicadas recentes</h2><p>Clique em Fixar para levar à capa</p></div></div>
+        <div class="bloco-corpo"><input type="search" id="cBusca" placeholder="Filtrar pelo título" style="margin-bottom:10px"><div id="cRec"></div></div></div>
+    </div>
+  </main>`;
+  ligarTopo();
+  let d;
+  try { d = await api('capa'); } catch (e) { return aviso(e.message, true); }
+  let fixas = d.fixas, recentes = d.recentes;
+  const posicao = i => { const s = Math.floor(i / 3) + 1, k = i % 3; return i === 0 ? 'Manchete' : `Slide ${s} · ${k === 0 ? 'grande' : 'ao lado'}`; };
+  const desenhar = () => {
+    document.getElementById('cCont').textContent = `${fixas.length} de ${d.max}`;
+    document.getElementById('cFix').innerHTML = fixas.length ? fixas.map((p, i) => `<div class="capa-it">
+        <span class="capa-pos ${i === 0 ? 'man' : ''}">${posicao(i)}</span>
+        <div class="capa-t"><b>${esc(p.titulo)}</b><small>${esc(p.editoria)} · ${fmtData(p.publicado_em)}${p.no_ar ? '' : ' · fora do ar'}</small></div>
+        <button class="btn ic" data-sobe="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Subir">${icSobe}</button>
+        <button class="btn ic" data-desce="${i}" ${i === fixas.length - 1 ? 'disabled' : ''} aria-label="Descer">${icDesce}</button>
+        <button class="btn ic perigo" data-tira="${i}" aria-label="Tirar da capa">${icLixo}</button></div>`).join('')
+      : '<div class="ajuda" style="margin:0">Nenhuma fixada: a capa mostra as mais recentes.</div>';
+    const f = document.getElementById('cBusca').value.toLowerCase();
+    const rec = recentes.filter(p => !fixas.some(x => x.id === p.id) && (!f || p.titulo.toLowerCase().includes(f)));
+    document.getElementById('cRec').innerHTML = rec.length ? rec.map(p => `<div class="capa-it">
+        <div class="capa-t"><b>${esc(p.titulo)}</b><small>${esc(p.editoria)} · ${fmtData(p.publicado_em)}</small></div>
+        <button class="btn" data-fixa="${esc(p.id)}" ${fixas.length >= d.max ? 'disabled' : ''}>Fixar</button></div>`).join('') : '<div class="ajuda" style="margin:0">Nada para mostrar.</div>';
+    const m = document.querySelector('main');
+    m.querySelectorAll('[data-sobe]').forEach(b => b.onclick = () => { const i = +b.dataset.sobe; [fixas[i - 1], fixas[i]] = [fixas[i], fixas[i - 1]]; desenhar(); });
+    m.querySelectorAll('[data-desce]').forEach(b => b.onclick = () => { const i = +b.dataset.desce; [fixas[i + 1], fixas[i]] = [fixas[i], fixas[i + 1]]; desenhar(); });
+    m.querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { const p = fixas.splice(+b.dataset.tira, 1)[0]; if (!recentes.some(x => x.id === p.id)) recentes.unshift(p); desenhar(); });
+    m.querySelectorAll('[data-fixa]').forEach(b => b.onclick = () => { const p = recentes.find(x => x.id === b.dataset.fixa); if (p && fixas.length < d.max) { fixas.push(p); desenhar(); } });
+  };
+  document.getElementById('cBusca').oninput = desenhar;
+  document.getElementById('cSalvar').onclick = async () => {
+    try { const r = await api('capa_salvar', { metodo: 'POST', dados: { ids: fixas.map(x => x.id) } }); d = r; fixas = r.fixas; recentes = r.recentes; desenhar(); aviso('Capa salva. Já está no site.'); }
+    catch (e) { aviso(e.message, true); }
+  };
+  desenhar();
+}
+
+// ── Biblioteca de fotos ──
+function gradeFotos(itens) {
+  return itens.map(x => `<button type="button" class="foto-it" data-foto="${esc(x.id)}" title="${esc(x.legenda || x.nome || '')}">
+    <img src="${esc(x.mini)}" alt="" loading="lazy"><span>${esc(x.credito ? 'Foto: ' + x.credito : 'Sem crédito')}</span></button>`).join('');
+}
+async function enviarFotos(files, credito) {
+  const feitos = [];
+  for (const file of files) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { aviso(`${file.name}: envie JPG, PNG ou WEBP.`, true); continue; }
+    const fd = new FormData(); fd.append('foto', await reduzirFoto(file), file.name.replace(/\.\w+$/, '') + '.jpg');
+    if (credito) fd.append('credito', credito);
+    try { feitos.push(await api('foto', { metodo: 'POST', form: fd })); } catch (e) { aviso(e.message, true); }
+  }
+  return feitos;
+}
+function editarFoto(x, depois) {
+  const m = abrirModal('Foto', `<div class="foto-det"><img src="${esc(x.url)}" alt="">
+    <div><div class="campo"><label for="bCred">Crédito</label><input type="text" id="bCred" maxlength="160" value="${esc(x.credito)}" placeholder="Ex.: Divulgação/Prefeitura de Barueri"></div>
+    <div class="campo"><label for="bLeg">Legenda</label><textarea id="bLeg" maxlength="300" style="min-height:70px" placeholder="O que aparece na foto. Vai embaixo da foto na matéria.">${esc(x.legenda)}</textarea></div>
+    <div class="ajuda" style="margin:0 0 12px">${x.largura ? x.largura + ' × ' + x.altura + ' px · ' : ''}enviada em ${fmtData(x.em)}</div>
+    <div class="linha"><button class="btn prim" id="bSalvar">Salvar</button><button class="btn" id="bCopiar">Copiar endereço</button>
+      ${ehEditor() ? '<button class="btn perigo" id="bExcluir">Excluir</button>' : ''}</div></div></div>`, 860);
+  m.$('bCopiar').onclick = () => copiar(location.origin + x.url, 'Endereço da foto copiado.');
+  m.$('bSalvar').onclick = async () => {
+    try { await api('biblioteca_editar', { metodo: 'POST', dados: { id: x.id, credito: m.$('bCred').value, legenda: m.$('bLeg').value } }); aviso('Foto atualizada.'); m.fechar(); depois && depois(); }
+    catch (e) { aviso(e.message, true); }
+  };
+  if (m.$('bExcluir')) m.$('bExcluir').onclick = async () => {
+    if (!confirm('Excluir esta foto de vez?')) return;
+    try { await api('biblioteca_excluir', { metodo: 'POST', dados: { id: x.id } }); aviso('Foto excluída.'); m.fechar(); depois && depois(); } catch (e) { aviso(e.message, true); }
+  };
+}
+async function telaBiblioteca() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Biblioteca de fotos</h1><p>Todas as fotos já enviadas ao site. Coloque o crédito do fotógrafo: ele aparece embaixo da foto na matéria.</p></div>
+      <button class="btn prim" id="bEnviar">${ic('mais')}Enviar fotos</button><input type="file" id="bArq" accept="image/jpeg,image/png,image/webp" multiple class="oculto"></div>
+    <input type="search" id="bBusca" placeholder="Buscar por crédito, legenda ou nome do arquivo" style="margin-bottom:14px">
+    <div class="fotos" id="bGrade"><div class="vazio">Carregando...</div></div>
+    <div style="text-align:center;margin-top:16px"><button class="btn oculto" id="bMais">Carregar mais</button></div>
+  </main>`;
+  ligarTopo();
+  let pagina = 1, itens = [], t;
+  const carregar = async (mais) => {
+    pagina = mais ? pagina + 1 : 1;
+    try {
+      const r = await api('biblioteca', { params: { busca: document.getElementById('bBusca').value, pagina } });
+      itens = mais ? itens.concat(r.itens) : r.itens;
+      const g = document.getElementById('bGrade');
+      g.innerHTML = itens.length ? gradeFotos(itens) : '<div class="vazio">Nenhuma foto.</div>';
+      g.querySelectorAll('[data-foto]').forEach(b => b.onclick = () => editarFoto(itens.find(x => x.id === b.dataset.foto), () => carregar()));
+      document.getElementById('bMais').classList.toggle('oculto', !r.mais);
+    } catch (e) { aviso(e.message, true); }
+  };
+  document.getElementById('bBusca').oninput = () => { clearTimeout(t); t = setTimeout(() => carregar(), 300); };
+  document.getElementById('bMais').onclick = () => carregar(true);
+  document.getElementById('bEnviar').onclick = () => document.getElementById('bArq').click();
+  document.getElementById('bArq').onchange = async ev => {
+    const files = [...ev.target.files]; if (!files.length) return;
+    const credito = prompt('Crédito das fotos (opcional). Ex.: Divulgação/Prefeitura', '') || '';
+    aviso('Enviando ' + files.length + (files.length === 1 ? ' foto...' : ' fotos...'));
+    const f = await enviarFotos(files, credito);
+    if (f.length) aviso(f.length === 1 ? 'Foto enviada.' : f.length + ' fotos enviadas.');
+    ev.target.value = ''; carregar();
+  };
+  carregar();
+}
+/** Abre a biblioteca para escolher uma foto: cb({url, credito}) */
+function escolherFoto(cb) {
+  const m = abrirModal('Escolher foto', `<div class="linha" style="margin-bottom:12px"><input type="search" id="eBusca" placeholder="Buscar" style="flex:1">
+    <button class="btn" id="eEnviar">${ic('mais')}Enviar do computador</button><input type="file" id="eArq" accept="image/jpeg,image/png,image/webp" class="oculto"></div>
+    <div class="fotos pequenas" id="eGrade"><div class="vazio">Carregando...</div></div>`, 900);
+  let itens = [], t;
+  const carregar = async () => {
+    try { const r = await api('biblioteca', { params: { busca: m.$('eBusca').value } }); itens = r.itens;
+      m.$('eGrade').innerHTML = itens.length ? gradeFotos(itens) : '<div class="vazio">Nenhuma foto.</div>';
+      m.$('eGrade').querySelectorAll('[data-foto]').forEach(b => b.onclick = () => { const x = itens.find(i => i.id === b.dataset.foto); m.fechar(); cb(x); });
+    } catch (e) { aviso(e.message, true); }
+  };
+  m.$('eBusca').oninput = () => { clearTimeout(t); t = setTimeout(carregar, 300); };
+  m.$('eEnviar').onclick = () => m.$('eArq').click();
+  m.$('eArq').onchange = async ev => { const f = await enviarFotos([...ev.target.files], ''); if (f[0]) { m.fechar(); cb({ url: f[0].imagem, id: f[0].id, credito: '' }); } };
+  carregar();
+}
+
+// ── Colunistas ──
+async function telaColunistas() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Colunistas</h1><p>Quem assina coluna no site. Na matéria, escolha o colunista: aparece a foto, o nome e a bio, e o texto entra na página do colunista.</p></div>
+      <button class="btn prim" id="cNovo">${ic('mais')}Novo colunista</button></div>
+    <div class="lista" id="cLista"><div class="vazio">Carregando...</div></div></main>`;
+  ligarTopo();
+  let cs = [];
+  const carregar = async () => {
+    try { cs = (await api('colunistas')).colunistas;
+      const el = document.getElementById('cLista');
+      el.innerHTML = cs.length ? cs.map(c => `<div class="item">
+        <img src="${esc(c.foto || '/capa-padrao.svg')}" alt="" style="border-radius:50%;width:56px;height:56px">
+        <div><div class="t">${esc(c.nome)}</div><div class="m">${c.ativo ? '<span class="selo pub">Ativo</span>' : '<span class="selo ras">Desativado</span>'}${c.materias} coluna(s)${c.ativo ? ` · <a href="/colunista/${esc(c.slug)}" target="_blank" rel="noopener">ver página</a>` : ''}</div></div>
+        <div class="acoes"><button class="btn escuro" data-ed="${c.id}">Editar</button></div></div>`).join('') : '<div class="vazio">Nenhum colunista ainda.</div>';
+      el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(cs.find(c => c.id === +b.dataset.ed)));
+    } catch (e) { aviso(e.message, true); }
+  };
+  const editar = (c) => {
+    c = c || { id: 0, nome: '', bio: '', foto: '', ativo: true };
+    let foto = c.foto;
+    const m = abrirModal(c.id ? 'Editar colunista' : 'Novo colunista', `
+      <div class="linha" style="align-items:center;gap:16px;margin-bottom:14px"><img id="kFoto" src="${esc(foto || '/capa-padrao.svg')}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">
+        <button class="btn" id="kEsc">Escolher foto</button></div>
+      <div class="campo"><label for="kNome">Nome *</label><input type="text" id="kNome" maxlength="120" value="${esc(c.nome)}"></div>
+      <div class="campo"><label for="kBio">Bio</label><textarea id="kBio" maxlength="1200" style="min-height:90px" placeholder="Uma ou duas frases: quem é e sobre o que escreve.">${esc(c.bio)}</textarea></div>
+      <label class="chk" style="height:auto;margin-bottom:16px"><input type="checkbox" id="kAtivo" ${c.ativo ? 'checked' : ''}> Ativo (aparece no site e no editor de matérias)</label>
+      <div class="linha"><button class="btn prim" id="kSalvar">Salvar</button>${c.id ? '<button class="btn perigo" id="kExc">Excluir</button>' : ''}</div>`, 560);
+    m.$('kEsc').onclick = () => escolherFoto(x => { foto = x.url; m.$('kFoto').src = x.url; });
+    m.$('kSalvar').onclick = async () => {
+      try { await api('colunista_salvar', { metodo: 'POST', dados: { id: c.id, nome: m.$('kNome').value, bio: m.$('kBio').value, foto, ativo: m.$('kAtivo').checked } });
+        aviso('Colunista salvo.'); m.fechar(); carregar(); await recarregarEu(); } catch (e) { aviso(e.message, true); }
+    };
+    if (m.$('kExc')) m.$('kExc').onclick = async () => {
+      if (!confirm('Excluir este colunista?')) return;
+      try { await api('colunista_excluir', { metodo: 'POST', dados: { id: c.id } }); aviso('Colunista excluído.'); m.fechar(); carregar(); await recarregarEu(); } catch (e) { aviso(e.message, true); }
+    };
+  };
+  document.getElementById('cNovo').onclick = () => editar(null);
+  carregar();
+}
+
+// ── Editorias e cidades ──
+async function telaTaxonomia() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Editorias e cidades</h1><p>Mude nomes e cores, crie novas e esconda as que não usa. Quem já tem matéria não pode ser apagado, só escondido (as matérias antigas continuam no ar).</p></div>
+      <button class="btn prim" id="tSalvar">Salvar</button></div>
+    <div class="duas" style="align-items:start">
+      <div class="bloco"><div class="bloco-cab"><div><h2>Editorias</h2><p>Aparecem no menu do site</p></div></div><div class="bloco-corpo"><div id="tEd"></div>
+        <button class="btn" id="tEdAdd" style="margin-top:10px">${ic('mais')}Nova editoria</button></div></div>
+      <div class="bloco"><div class="bloco-cab"><div><h2>Cidades</h2><p>Onde a notícia aconteceu</p></div></div><div class="bloco-corpo"><div id="tCid"></div>
+        <button class="btn" id="tCidAdd" style="margin-top:10px">${ic('mais')}Nova cidade</button></div></div>
+    </div></main>`;
+  ligarTopo();
+  let d;
+  try { d = await api('taxonomia'); } catch (e) { return aviso(e.message, true); }
+  const ler = () => {
+    d.editorias = [...document.querySelectorAll('#tEd .tax-it')].map((l, i) => ({ ...d.editorias[i], nome: l.querySelector('[data-n]').value, cor: l.querySelector('[data-c]').value, ativo: l.querySelector('[data-a]').checked }));
+    d.cidades = [...document.querySelectorAll('#tCid .tax-it')].map((l, i) => ({ ...d.cidades[i], nome: l.querySelector('[data-n]').value, ativo: l.querySelector('[data-a]').checked }));
+  };
+  const linha = (x, k, tipo, cor) => `<div class="tax-it">
+    ${cor ? `<input type="color" data-c value="${esc(x.cor || '#0f172a')}" aria-label="Cor">` : ''}
+    <input type="text" data-n maxlength="${cor ? 40 : 60}" value="${esc(x.nome)}" aria-label="Nome">
+    <label class="chk" style="height:auto" title="Aparece no site"><input type="checkbox" data-a ${x.ativo ? 'checked' : ''}> No site</label>
+    <span class="tax-n">${x.materias ? x.materias + ' mat.' : ''}</span>
+    ${x.materias ? '<span class="tax-vago"></span>' : `<button class="btn ic perigo" data-rem-${tipo}="${k}" aria-label="Remover">${icLixo}</button>`}</div>`;
+  const desenhar = () => {
+    document.getElementById('tEd').innerHTML = d.editorias.map((x, k) => linha(x, k, 'ed', true)).join('');
+    document.getElementById('tCid').innerHTML = d.cidades.map((x, k) => linha(x, k, 'cid', false)).join('');
+    document.querySelectorAll('[data-rem-ed]').forEach(b => b.onclick = () => { ler(); d.editorias.splice(+b.dataset.remEd, 1); desenhar(); });
+    document.querySelectorAll('[data-rem-cid]').forEach(b => b.onclick = () => { ler(); d.cidades.splice(+b.dataset.remCid, 1); desenhar(); });
+  };
+  document.getElementById('tEdAdd').onclick = () => { ler(); d.editorias.push({ slug: '', nome: '', cor: '#0f172a', ativo: true, materias: 0 }); desenhar(); document.querySelector('#tEd .tax-it:last-child [data-n]').focus(); };
+  document.getElementById('tCidAdd').onclick = () => { ler(); d.cidades.push({ slug: '', nome: '', ativo: true, materias: 0 }); desenhar(); document.querySelector('#tCid .tax-it:last-child [data-n]').focus(); };
+  document.getElementById('tSalvar').onclick = async () => {
+    ler();
+    try { await api('taxonomia_salvar', { metodo: 'POST', dados: { editorias: d.editorias, cidades: d.cidades } }); aviso('Editorias e cidades salvas. O site atualiza em até 1 minuto.');
+      d = await api('taxonomia'); desenhar(); await recarregarEu(); } catch (e) { aviso(e.message, true); }
+  };
+  desenhar();
+}
+
+// ── Páginas fixas ──
+async function telaPaginas() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Páginas fixas</h1><p>Textos institucionais do site. Só aparecem no rodapé depois de publicados.</p></div></div>
+    <div class="lista" id="pLista"><div class="vazio">Carregando...</div></div></main>`;
+  ligarTopo();
+  let ps = [];
+  const carregar = async () => {
+    try { ps = (await api('paginas')).paginas;
+      const el = document.getElementById('pLista');
+      el.innerHTML = ps.map(p => `<div class="item" style="grid-template-columns:1fr auto">
+        <div><div class="t">${esc(p.titulo)}</div><div class="m">${p.publicada ? '<span class="selo pub">Publicada</span>' : '<span class="selo ras">' + (p.corpo ? 'Rascunho' : 'Em branco') + '</span>'}${esc(p.url)}${p.atualizado_em ? ' · atualizada ' + fmtData(p.atualizado_em) : ''}</div></div>
+        <div class="acoes">${p.publicada ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Ver</a>` : ''}<button class="btn escuro" data-ed="${esc(p.slug)}">Editar</button></div></div>`).join('');
+      el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(ps.find(p => p.slug === b.dataset.ed)));
+    } catch (e) { aviso(e.message, true); }
+  };
+  const editar = p => {
+    const m = abrirModal(p.titulo, `<div class="ajuda" style="margin:0 0 14px">${esc(p.dica)}</div>
+      <div class="campo"><label for="gTit">Título</label><input type="text" id="gTit" maxlength="160" value="${esc(p.titulo_pagina)}"></div>
+      <div class="campo"><label for="gCorpo">Texto</label><textarea id="gCorpo" class="corpo" placeholder="Deixe uma linha em branco entre parágrafos. Comece a linha com ## para virar subtítulo.">${esc(p.corpo)}</textarea></div>
+      <label class="chk" style="height:auto;margin-bottom:16px"><input type="checkbox" id="gPub" ${p.publicada ? 'checked' : ''}> Publicada (aparece no site e no rodapé)</label>
+      <div class="linha"><button class="btn prim" id="gSalvar">Salvar</button></div>`, 820);
+    m.$('gSalvar').onclick = async () => {
+      try { const r = await api('pagina_salvar', { metodo: 'POST', dados: { slug: p.slug, titulo: m.$('gTit').value, corpo: m.$('gCorpo').value, publicada: m.$('gPub').checked } });
+        aviso(r.publicada ? 'Página publicada.' : 'Página salva (fora do site).'); m.fechar(); carregar(); } catch (e) { aviso(e.message, true); }
+    };
+  };
+  carregar();
+}
+
+// ── Newsletter ──
+async function telaNewsletter() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Newsletter</h1><p>Resumo das notícias por e-mail para quem se inscreveu no site. Monte a edição, mande um teste para você e depois para todos.</p></div></div>
+    <div class="kpis" id="nKpis"></div>
+    <div class="duas" style="align-items:start">
+      <div class="bloco"><div class="bloco-cab"><div><h2>Montar edição</h2><p>Entra o que foi publicado no período</p></div></div><div class="bloco-corpo">
+        <div class="grade g2"><div class="campo"><label for="nHoras">Período</label><select id="nHoras"><option value="24">Últimas 24 horas</option><option value="48">Últimas 48 horas</option><option value="168">Últimos 7 dias</option></select></div>
+          <div class="campo"><label for="nAss">Assunto</label><input type="text" id="nAss" maxlength="150" placeholder="Em branco: Gazeta de Alphaville: as notícias de hoje"></div></div>
+        <div class="campo"><label for="nAbre">Abertura (opcional)</label><textarea id="nAbre" maxlength="600" style="min-height:70px" placeholder="Uma frase de abertura antes das notícias."></textarea></div>
+        <div class="linha"><button class="btn" id="nPrev">Ver prévia</button><button class="btn" id="nTeste">Enviar teste para mim</button><button class="btn prim" id="nEnv">Enviar para todos</button></div>
+        <div id="nPrevia" style="margin-top:14px"></div></div></div>
+      <div class="bloco"><div class="bloco-cab"><div><h2>Inscritos</h2><p id="nInfo"></p></div><button class="btn" id="nCsv">Exportar planilha</button></div><div class="bloco-corpo" id="nIns"></div></div>
+    </div>
+    <div class="bloco"><div class="bloco-cab"><div><h2>Edições enviadas</h2></div></div><div class="bloco-corpo" id="nEnvios"></div></div>
+  </main>`;
+  ligarTopo();
+  let d;
+  const carregar = async () => {
+    try { d = await api('newsletter'); } catch (e) { return aviso(e.message, true); }
+    const kpi = (rot, v, sub) => `<div class="kpi"><div class="r">${rot}</div><div class="v">${v}</div><div class="s">${sub || '&nbsp;'}</div></div>`;
+    document.getElementById('nKpis').innerHTML = kpi('Inscritos', nf(d.total), 'pelo formulário do site') + kpi('Edições enviadas', nf(d.envios.length), d.envios[0] ? 'última em ' + fmtData(d.envios[0].em) : 'nenhuma ainda')
+      + kpi('Limite do plano grátis', nf(d.limite_dia) + ' por dia', d.email_ativo ? 'envio ligado' : 'envio de e-mail desligado');
+    document.getElementById('nInfo').textContent = d.total ? `${nf(d.total)} no total` : 'Ninguém ainda';
+    document.getElementById('nIns').innerHTML = tabelaG('<th>E-mail</th><th>Desde</th><th></th>', d.inscritos.map(x => `<tr><td class="nome">${esc(x.email)}</td><td>${fmtData(x.em)}</td><td class="n"><button class="btn ic perigo" data-rem="${esc(x.id)}" aria-label="Remover">${icLixo}</button></td></tr>`).join(''), 'Quando alguém se inscrever no site, aparece aqui.');
+    document.getElementById('nEnvios').innerHTML = tabelaG('<th>Quando</th><th>Assunto</th><th class="n">E-mails</th><th>Quem</th>', d.envios.map(x => `<tr><td>${fmtData(x.em)}</td><td class="nome">${esc(x.assunto)}</td><td class="n">${nf(x.enviados)}</td><td>${esc(x.quem)}</td></tr>`).join(''), 'Nenhuma edição enviada.');
+    document.querySelectorAll('#nIns [data-rem]').forEach(b => b.onclick = async () => {
+      if (!confirm('Remover este e-mail da newsletter?')) return;
+      try { await api('newsletter_remover', { metodo: 'POST', dados: { id: b.dataset.rem } }); carregar(); } catch (e) { aviso(e.message, true); }
+    });
+  };
+  const dados = () => ({ horas: +document.getElementById('nHoras').value, assunto: document.getElementById('nAss').value, abertura: document.getElementById('nAbre').value });
+  document.getElementById('nPrev').onclick = async () => {
+    try { const r = await api('newsletter_previa', { metodo: 'POST', dados: dados() });
+      const el = document.getElementById('nPrevia');
+      el.innerHTML = r.itens.length ? `<div class="ajuda" style="margin:0 0 8px">${r.itens.length} matéria(s) · assunto: <b>${esc(r.assunto)}</b></div><iframe class="prev-news" title="Prévia da newsletter"></iframe>` : '<div class="aviso-ga" style="margin:0">Nenhuma matéria publicada nesse período.</div>';
+      const f = el.querySelector('iframe'); if (f) f.srcdoc = r.html;
+    } catch (e) { aviso(e.message, true); }
+  };
+  const enviar = async (teste) => {
+    if (!teste && !confirm(`Enviar a newsletter para ${d ? d.total : 0} inscrito(s) agora? Não dá para desfazer.`)) return;
+    const b = document.getElementById(teste ? 'nTeste' : 'nEnv'); b.disabled = true;
+    try { const r = await api('newsletter_enviar', { metodo: 'POST', dados: { ...dados(), teste } }); aviso(teste ? 'Teste enviado para o seu e-mail.' : `Enviada para ${r.enviados} pessoa(s).`); if (!teste) carregar(); }
+    catch (e) { aviso(e.message, true); }
+    b.disabled = false;
+  };
+  document.getElementById('nTeste').onclick = () => enviar(true);
+  document.getElementById('nEnv').onclick = () => enviar(false);
+  document.getElementById('nCsv').onclick = async () => {
+    try { const r = await api('newsletter_exportar'); const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + r.csv], { type: 'text/csv' })); a.download = 'newsletter-gazeta.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch (e) { aviso(e.message, true); }
+  };
+  carregar();
+}
+
+// ── Histórico ──
+const TIPOS_LOG = { materia: 'Matéria', release: 'Release', capa: 'Capa', foto: 'Foto', colunista: 'Colunista', pagina: 'Página', editorias: 'Editorias', newsletter: 'Newsletter',
+  usuario: 'Equipe', banner: 'Banner', popup: 'Pop-up', anuncio: 'Anúncio', plantao: 'Plantão', instagram: 'Instagram' };
+function linhasLog(itens, comTipo = true) {
+  return itens.map(x => `<tr><td style="white-space:nowrap">${fmtData(x.em)}</td><td>${esc(x.nome)}</td><td>${esc(x.acao)}</td>
+    ${comTipo ? `<td>${esc(TIPOS_LOG[x.tipo] || x.tipo)}</td>` : ''}
+    <td class="nome">${x.tipo === 'materia' && x.alvo ? `<a href="#editar-${esc(x.alvo)}" data-mat="${esc(x.alvo)}">${esc(x.titulo || 'matéria')}</a>` : x.tipo === 'instagram' && /^https:/.test(x.titulo) ? `<a href="${esc(x.titulo)}" target="_blank" rel="noopener">ver post</a>` : esc(x.titulo)}</td></tr>`).join('');
+}
+async function telaHistorico() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Histórico</h1><p>Quem fez o quê no painel, e quando.</p></div>
+      <select id="hTipo" style="width:auto"><option value="">Tudo</option>${Object.entries(TIPOS_LOG).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+    <div class="bloco"><div class="bloco-corpo" id="hLista"><div class="vazio">Carregando...</div></div></div></main>`;
+  ligarTopo();
+  const carregar = async () => {
+    try { const r = await api('historico', { params: { tipo: document.getElementById('hTipo').value } });
+      const el = document.getElementById('hLista');
+      el.innerHTML = tabelaG('<th>Quando</th><th>Quem</th><th>Ação</th><th>Onde</th><th>O quê</th>', linhasLog(r.itens), 'Nada registrado ainda. O histórico começa a contar a partir de agora.');
+      el.querySelectorAll('[data-mat]').forEach(a => a.onclick = e => { e.preventDefault(); ir('editar', a.dataset.mat); });
+    } catch (e) { aviso(e.message, true); }
+  };
+  document.getElementById('hTipo').onchange = carregar;
+  carregar();
+}
+
+// ── Equipe ──
+async function telaEquipe() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Equipe</h1><p>Cada pessoa entra com o próprio e-mail e senha. O repórter escreve e manda para revisão; o editor revisa, publica e cuida do portal; o administrador também cuida da publicidade e da equipe.</p></div>
+      <button class="btn prim" id="eqNovo">${ic('mais')}Adicionar pessoa</button></div>
+    <div class="bloco"><div class="bloco-corpo" id="eqLista"><div class="vazio">Carregando...</div></div></div></main>`;
+  ligarTopo();
+  let d;
+  const carregar = async () => {
+    try { d = await api('equipe'); } catch (e) { return aviso(e.message, true); }
+    const el = document.getElementById('eqLista');
+    el.innerHTML = tabelaG('<th>Nome</th><th>E-mail</th><th>Papel</th><th>Último acesso</th><th></th>', d.usuarios.map(u => `<tr>
+      <td class="nome">${esc(u.nome)}${u.id === EU.id ? ' (você)' : ''}${u.ativo ? '' : ' <span class="selo ras">Desativado</span>'}</td><td>${esc(u.email || '-')}</td><td>${esc(PAPEIS[u.papel] || u.papel)}</td>
+      <td>${u.ultimo_acesso ? fmtData(u.ultimo_acesso) : 'nunca entrou'}</td><td class="n"><button class="btn" data-ed="${u.id}">Editar</button></td></tr>`).join(''), 'Ninguém na equipe.');
+    el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(d.usuarios.find(u => u.id === +b.dataset.ed)));
+  };
+  const mostrarConvite = (r, nome) => {
+    const m = abrirModal('Convite criado', `<p style="margin:0 0 12px">${r.enviado ? `Mandamos o convite por e-mail para ${esc(nome)}.` : `O e-mail não foi enviado. Mande o link abaixo para ${esc(nome)} pelo WhatsApp.`} O link vale por 7 dias e serve para a pessoa criar a própria senha.</p>
+      <div class="robo"><code>${esc(r.link)}</code><button class="btn" id="cvCop">Copiar</button></div>`, 600);
+    m.$('cvCop').onclick = () => copiar(r.link, 'Link copiado.');
+  };
+  const editar = u => {
+    const novo = !u; u = u || { id: 0, nome: '', email: '', papel: 'reporter', ativo: true };
+    const eu = u.id === EU.id;
+    const m = abrirModal(novo ? 'Adicionar pessoa' : 'Editar acesso', `
+      <div class="campo"><label for="qNome">Nome *</label><input type="text" id="qNome" maxlength="120" value="${esc(u.nome)}"></div>
+      <div class="campo"><label for="qEmail">E-mail *</label><input type="email" id="qEmail" maxlength="191" value="${esc(u.email)}" autocomplete="off"><div class="ajuda">É com ele que a pessoa entra e recebe o código de acesso.</div></div>
+      <div class="campo"><label for="qPapel">Papel</label><select id="qPapel" ${eu ? 'disabled' : ''}>
+        <option value="reporter" ${u.papel === 'reporter' ? 'selected' : ''}>Repórter: escreve e manda para revisão</option>
+        <option value="editor" ${u.papel === 'editor' ? 'selected' : ''}>Editor: revisa, publica, capa, releases e portal</option>
+        <option value="admin" ${u.papel === 'admin' ? 'selected' : ''}>Administrador: tudo, inclusive publicidade e equipe</option></select></div>
+      ${novo || eu ? '' : `<label class="chk" style="height:auto;margin-bottom:16px"><input type="checkbox" id="qAtivo" ${u.ativo ? 'checked' : ''}> Acesso ativo (desmarcar tira a pessoa do painel na hora)</label>`}
+      <div class="linha"><button class="btn prim" id="qSalvar">${novo ? 'Adicionar e convidar' : 'Salvar'}</button>${!novo && !eu ? '<button class="btn" id="qConv">Mandar novo convite</button>' : ''}</div>`, 560);
+    m.$('qSalvar').onclick = async () => {
+      try { const r = await api('equipe_salvar', { metodo: 'POST', dados: { id: u.id, nome: m.$('qNome').value, email: m.$('qEmail').value, papel: m.$('qPapel').value, ativo: m.$('qAtivo') ? m.$('qAtivo').checked : true } });
+        m.fechar(); carregar(); if (r.link) mostrarConvite(r, r.usuario.nome); else aviso('Acesso atualizado.'); } catch (e) { aviso(e.message, true); }
+    };
+    if (m.$('qConv')) m.$('qConv').onclick = async () => {
+      try { const r = await api('equipe_convite', { metodo: 'POST', dados: { id: u.id } }); m.fechar(); mostrarConvite(r, u.nome); } catch (e) { aviso(e.message, true); }
+    };
+  };
+  document.getElementById('eqNovo').onclick = () => editar(null);
+  carregar();
+}
+
+// ── Instagram (conexão e publicação da arte) ──
+async function cartaoInstagram(el) {
+  if (!el || !ehEditor()) return;
+  let s; try { s = await api('ig_status'); } catch (e) { return; }
+  el.innerHTML = `<div class="linha" style="justify-content:space-between;align-items:center;gap:12px">
+    <div class="linha" style="gap:10px;align-items:center">${ic('insta')}<div>${s.conta ? `<b>Instagram @${esc(s.conta.usuario)}</b><div class="ajuda" style="margin:0">Conectado${s.conta.quem ? ' por ' + esc(s.conta.quem) : ''}. As artes podem ser publicadas direto daqui.</div>`
+      : `<b>Instagram da Gazeta</b><div class="ajuda" style="margin:0">${s.caiu ? 'A conexão caiu. Conecte de novo.' : !s.app ? 'Falta configurar o app da Meta da Gazeta no servidor. Enquanto isso, baixe a arte e poste pelo celular.' : 'Conecte para publicar as artes sem sair do painel.'}</div>`}</div></div>
+    ${ehAdmin() && s.app ? (s.conta ? '<button class="btn" id="igDesc">Desconectar</button>' : '<button class="btn escuro" id="igCon">Conectar Instagram</button>') : ''}</div>`;
+  const con = el.querySelector('#igCon'), desc = el.querySelector('#igDesc');
+  if (con) con.onclick = async () => { try { const r = await api('ig_conectar', { metodo: 'POST' }); location.href = r.link; } catch (e) { aviso(e.message, true); } };
+  if (desc) desc.onclick = async () => { if (!confirm('Desconectar o Instagram do painel?')) return; try { await api('ig_desconectar', { metodo: 'POST' }); cartaoInstagram(el); } catch (e) { aviso(e.message, true); } };
+}
+
+async function recarregarEu() {
+  try { const r = await api('eu'); EU = r.usuario; EDITORIAS = r.editorias; CIDADES = r.cidades; COLUNISTAS = r.colunistas || []; PENDENTES = r.pendentes || 0; } catch (e) {}
+}
+
 // ── Trocar senha ──
 function telaSenha() {
   app.innerHTML = topo() + `<main><form class="card" id="f" style="max-width:420px">
@@ -1180,6 +1727,7 @@ async function montarGerador(el, op) {
           <input type="file" id="aIcoArq" accept="image/png,image/svg+xml,image/webp,image/jpeg" class="oculto"></div>
         <div class="arte-acoes">
           <button type="button" class="btn prim" id="aBaixar">${ic('baixar')}Baixar arte</button>
+          ${ehEditor() ? `<button type="button" class="btn escuro" id="aPubIg">${ic('insta')}Publicar no Instagram</button>` : ''}
         </div>
         <div class="ajuda" id="aAviso" style="color:var(--vermelho);margin:0"></div>
         <div class="arte-leg">
@@ -1319,6 +1867,23 @@ async function montarGerador(el, op) {
     a.href = URL.createObjectURL(b); a.download = nomeArquivo(e.titulo).replace(/\.jpg$/, '-instagram.jpg'); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
+  if ($('aPubIg')) $('aPubIg').onclick = async () => {
+    if (!pronto()) return;
+    const leg = $('aLeg').value.trim();
+    if (!leg) return aviso('Gere ou escreva a legenda antes de publicar.', true);
+    let st; try { st = await api('ig_status'); } catch (err) { return aviso(err.message, true); }
+    if (!st.conta) return aviso(st.app ? 'Conecte o Instagram da Gazeta em Criar arte antes de publicar.' : 'O Instagram ainda não está ligado ao painel. Baixe a arte e poste pelo celular.', true);
+    if (!confirm(`Publicar esta arte agora no Instagram @${st.conta.usuario}? Ela entra no feed na hora.`)) return;
+    const bt = $('aPubIg'); bt.disabled = true; bt.textContent = 'Publicando...';
+    try {
+      const b = await gerar();
+      const dataUrl = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+      const r = await api('ig_publicar', { metodo: 'POST', dados: { imagem: dataUrl, legenda: leg, postId: e.postId } });
+      aviso('Publicado no Instagram.');
+      if (r.link) window.open(r.link, '_blank', 'noopener');
+    } catch (err) { aviso(err.message, true); }
+    bt.disabled = false; bt.innerHTML = ic('insta') + 'Publicar no Instagram';
+  };
 
 }
 
@@ -1326,9 +1891,11 @@ async function telaArtes() {
   app.innerHTML = topo() + `<main>
     <div class="cab"><div><h1>Criar arte</h1>
       <p>Monta o post de notícia da Gazeta: vincule uma matéria publicada (ou escreva o título), escolha a foto e baixe pronto. A arte sai em 1080 × 1350 (feed do Instagram), com selo na cor da editoria, título e logo da Gazeta. Ao lado, o gerador escreve a legenda do post.</p></div></div>
+    <div class="card" id="igCard" style="margin-bottom:16px"></div>
     <div class="card" id="ger"></div>
   </main>`;
   ligarTopo();
+  cartaoInstagram(document.getElementById('igCard'));
   montarGerador(document.getElementById('ger'), {});
 }
 
@@ -1355,11 +1922,12 @@ async function iniciar() {
   if (rd) return telaLogin('redefinir', { token: rd[1] });
   try {
     const r = await api('eu');
-    CSRF = r.csrf; EU = r.usuario; EDITORIAS = r.editorias; CIDADES = r.cidades;
-    const h = location.hash, m = h.match(/^#editar-([\w-]+)$/), a = h.match(/^#(banner|popup)-(\d+|novo)$/);
+    CSRF = r.csrf; EU = r.usuario; EDITORIAS = r.editorias; CIDADES = r.cidades; COLUNISTAS = r.colunistas || []; PENDENTES = r.pendentes || 0;
+    const h = location.hash, m = h.match(/^#editar-([\w-]+)$/), a = h.match(/^#(banner|popup)-(\d+|novo)$/), ig = h.match(/^#instagram=(.*)$/);
+    if (ig) { const t = decodeURIComponent(ig[1]); aviso(t.replace(/^ok:/, ''), !t.startsWith('ok:')); return ir('artes'); }
     if (m) ir('editar', m[1]); else if (h === '#nova') ir('nova');
     else if (a) ir(a[1], a[2] === 'novo' ? null : a[2]);
-    else if (['#banners', '#popups', '#plantao', '#numeros', '#artes'].includes(h)) ir(h.slice(1));
+    else if (['#banners', '#popups', '#senha'].includes(h) || TELAS[h.slice(1)]) ir(h.slice(1));
     else ir('lista');
   } catch (e) { telaLogin(); }
 }

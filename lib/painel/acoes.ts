@@ -10,6 +10,7 @@ import {
 } from '../publicidade';
 import { ErroPainel, type Eu } from './auth';
 import { gaNumeros } from './ga';
+import { definirLugarNaCapa, lugarNaCapa, registrar } from './extra';
 
 /** Ações do painel /admin — espelho do api.php do JCA, sobre o banco da Gazeta. */
 
@@ -43,6 +44,11 @@ function postPainel(p: Post, completo: boolean) {
     destaque: p.featured ? 'principal' : 'normal',
     status: STATUS_PAINEL[p.status],
     publicado_em: (p.publishedAt ?? p.createdAt).toISOString(),
+    seo_titulo: p.seoTitulo ?? '',
+    seo_descricao: p.seoDescricao ?? '',
+    colunista: p.colunistaId ?? 0,
+    criado_por: p.criadoPorId ?? 0,
+    release: !!p.emailId,
   };
 }
 
@@ -61,7 +67,16 @@ export async function listar(busca: string, status: string) {
 export async function obter(id: string) {
   const p = await prisma.post.findUnique({ where: { id } });
   if (!p) throw new ErroPainel('Matéria não encontrada.', 404);
-  return { post: postPainel(p, true) };
+  const mid = p.coverImageUrl?.match(/\/api\/media\/([\w-]+)/)?.[1];
+  const m = mid ? await prisma.mediaAsset.findUnique({ where: { id: mid }, select: { credito: true } }) : null;
+  return { post: { ...postPainel(p, true), lugar_capa: await lugarNaCapa(id), credito: m?.credito ?? '' } };
+}
+
+/** Repórter: só mexe nas próprias matérias que ainda não estão no ar. */
+function podeEditar(eu: Eu, p: Post) {
+  if (eu.papel !== 'reporter') return;
+  if (p.criadoPorId !== eu.id) throw new ErroPainel('Repórter só edita as próprias matérias.', 403);
+  if (p.status === 'published') throw new ErroPainel('Esta matéria já foi publicada. Peça a um editor para alterar.', 403);
 }
 
 async function slugUnico(base: string): Promise<string> {
@@ -80,13 +95,17 @@ export async function salvar(d: Dados, eu: Eu) {
   if (!titulo) throw new ErroPainel('Escreva o título.');
   if (!EDITORIAS.some((e) => e.slug === editoria)) throw new ErroPainel('Escolha a editoria.');
   if (!REGIOES.some((r) => r.slug === cidade)) throw new ErroPainel('Escolha a cidade.');
-  const status = STATUS_BANCO[txt(d.status, 20)] ?? 'published';
+  let status = STATUS_BANCO[txt(d.status, 20)] ?? 'published';
+  // repórter não publica: manda para revisão do editor
+  if (eu.papel === 'reporter' && status !== 'draft') status = 'review';
   const quando = d.publicado_em ? new Date(String(d.publicado_em)) : new Date();
   if (Number.isNaN(quando.getTime())) throw new ErroPainel('Data e hora inválidas.');
   const imagem = txt(d.imagem, 1000);
   if (imagem && !/^(\/|https:\/\/)/.test(imagem)) throw new ErroPainel('Foto inválida.');
   const linhaFina = txt(d.linha_fina, 400);
-  const featured = txt(d.destaque, 20) === 'principal';
+  const lugar = eu.papel === 'reporter' ? null : ['normal', 'fixa', 'manchete'].includes(txt(d.lugar_capa, 20)) ? txt(d.lugar_capa, 20) : null;
+  const colunista = Number(d.colunista) || null;
+  if (colunista && !(await prisma.colunista.findUnique({ where: { id: colunista } }))) throw new ErroPainel('Colunista não encontrado.');
 
   const dados = {
     title: titulo,
@@ -99,27 +118,37 @@ export async function salvar(d: Dados, eu: Eu) {
     source: txt(d.fonte, 120) || 'Redação',
     readTimeMin: readTimeMin(corpo || titulo),
     status,
-    featured,
     publishedAt: quando,
+    seoTitulo: txt(d.seo_titulo, 120) || null,
+    seoDescricao: txt(d.seo_descricao, 320) || null,
+    colunistaId: colunista,
   };
 
-  const post = await prisma.$transaction(async (tx) => {
-    // só uma matéria abre a capa como destaque principal
-    if (featured) await tx.post.updateMany({ where: { featured: true, ...(id ? { NOT: { id } } : {}) }, data: { featured: false } });
-    if (id) {
-      const existe = await tx.post.findUnique({ where: { id } });
-      if (!existe) throw new ErroPainel('Matéria não encontrada.', 404);
-      return tx.post.update({ where: { id }, data: dados });
-    }
-    return tx.post.create({ data: { ...dados, slug: await slugUnico(slugify(titulo)) } });
-  });
-  return { post: postPainel(post, true) };
+  let antes: Post | null = null;
+  if (id) {
+    antes = await prisma.post.findUnique({ where: { id } });
+    if (!antes) throw new ErroPainel('Matéria não encontrada.', 404);
+    podeEditar(eu, antes);
+  }
+  const post = id
+    ? await prisma.post.update({ where: { id }, data: dados })
+    : await prisma.post.create({ data: { ...dados, criadoPorId: eu.id, slug: await slugUnico(slugify(titulo)) } });
+  if (lugar) await definirLugarNaCapa(post.id, lugar);
+  const acao = !antes ? (status === 'published' ? 'publicou' : status === 'review' ? 'enviou para revisão' : 'criou')
+    : antes.status !== 'published' && status === 'published' ? 'publicou'
+    : antes.status !== 'review' && status === 'review' ? 'enviou para revisão'
+    : antes.status === 'published' && status !== 'published' ? 'tirou do ar' : 'editou';
+  await registrar(eu, acao, 'materia', post.id, titulo);
+  return { post: { ...postPainel(post, true), lugar_capa: await lugarNaCapa(post.id) } };
 }
 
-export async function excluir(id: string) {
+export async function excluir(id: string, eu: Eu) {
   const p = await prisma.post.findUnique({ where: { id } });
   if (!p) throw new ErroPainel('Matéria não encontrada.', 404);
+  podeEditar(eu, p);
   await prisma.post.delete({ where: { id } });
+  await definirLugarNaCapa(id, 'normal');
+  await registrar(eu, 'excluiu', 'materia', id, p.title);
   return { ok: true };
 }
 
@@ -147,8 +176,11 @@ export async function foto(form: FormData) {
   } catch {
     throw new ErroPainel('Não consegui abrir essa foto. Tente outra.');
   }
-  const m = await prisma.mediaAsset.create({ data: { filename: a.nome, mime: "image/jpeg", bytes: new Uint8Array(bytes) } });
-  return { imagem: `/api/media/${m.id}` };
+  const meta = await sharp(bytes).metadata().catch(() => ({ width: undefined, height: undefined }));
+  const credito = txt(form.get('credito'), 160) || null;
+  const legenda = txt(form.get('legenda'), 300) || null;
+  const m = await prisma.mediaAsset.create({ data: { filename: a.nome, mime: 'image/jpeg', bytes: new Uint8Array(bytes), credito, legenda, largura: meta.width ?? null, altura: meta.height ?? null } });
+  return { imagem: `/api/media/${m.id}`, id: m.id };
 }
 
 export async function midia(form: FormData) {
