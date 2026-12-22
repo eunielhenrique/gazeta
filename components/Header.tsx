@@ -8,9 +8,10 @@ import { NAV } from '@/lib/taxonomy';
 import type { Brand } from '@/lib/brand';
 import { dataCompletaSP } from '@/lib/tempo';
 import { IcoSearch, IcoX, IcoMenu, IcoArrow } from './icons';
-import AdBanner from './AdBanner';
+import { BannerSlide } from './Publicidade';
+import type { PublicidadeSite } from '@/lib/publicidade';
 
-export default function Header({ brand }: { brand: Brand }) {
+export default function Header({ brand, banner }: { brand: Brand; banner: PublicidadeSite['banner'] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -154,7 +155,7 @@ export default function Header({ brand }: { brand: Brand }) {
         </div>
       </div>
 
-      {/* Linha 2: logo + banner (só na home) */}
+      {/* Linha 2: logo + slide de banners (gerenciado no painel /admin) */}
       <div
         className="gz-header-masthead"
         style={{ maxWidth: 1240, margin: '0 auto', padding: '0 32px 14px', display: 'flex', alignItems: 'center', gap: 20 }}
@@ -166,7 +167,7 @@ export default function Header({ brand }: { brand: Brand }) {
             <span style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.5px', color: brand.accentColor }}>{brand.shortName}</span>
           )}
         </Link>
-        <AdBanner />
+        <BannerSlide banner={banner} lugar="topo" />
       </div>
 
       {/* Drawer (mobile) */}

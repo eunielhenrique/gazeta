@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel Gazeta de Alphaville</title>
+<link rel="icon" href="/favicon-64.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&family=Open+Sans:ital,wght@0,700;0,800;1,700&display=swap">
+<style>
+:root{--noite:#0B1424;--estudio:#1B2A44;--vermelho:#080808;--vermelho2:#2B2B2B;--fundo:#F6F7F9;--linha:#E6E8EC;--linha2:#D5D9E0;--texto:#1F2733;--mudo:#667085;--fraco:#98A2B3;--ok:#067647;--r:12px;--lat:244px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,Arial,sans-serif;background:var(--fundo);color:var(--texto);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* menu lateral */
+.lateral{position:fixed;top:0;bottom:0;left:0;width:var(--lat);background:#fff;border-right:1px solid var(--linha);display:flex;flex-direction:column;z-index:40}
+.lat-marca{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--linha);text-decoration:none}
+.lat-marca img{height:34px;display:block}
+.lat-marca span{font-weight:700;font-size:14px;color:var(--noite);line-height:1.2}
+.lat-marca small{display:block;font-weight:500;font-size:11.5px;color:var(--mudo)}
+.lat-nav{flex:1;overflow-y:auto;padding:12px}
+.lat-sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fraco);padding:16px 10px 6px}
+.lat-sec:first-child{padding-top:4px}
+.lat-nav a,.lat-pe a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;color:#414a58;text-decoration:none;font-weight:500;margin-bottom:2px}
+.lat-nav a:hover,.lat-pe a:hover{background:#F2F4F7;color:var(--noite)}
+.lat-nav a.ativa{background:#EFEFEF;color:#080808;font-weight:600}
+.lat-pe{border-top:1px solid var(--linha);padding:10px 12px 12px}
+.eu{display:flex;align-items:center;gap:10px;padding:8px 4px 0 10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--noite);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.eu .n{font-weight:600;font-size:13px;line-height:1.2;color:var(--noite)}.eu .u{font-size:12px;color:var(--mudo)}
+.eu .sair{margin-left:auto;width:34px;height:34px;border:0;background:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mudo);cursor:pointer}
+.eu .sair:hover{background:#F2F4F7;color:var(--vermelho)}
+/* barra de cima */
+.barra{position:sticky;top:0;z-index:30;height:56px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);display:flex;align-items:center;gap:12px;padding:0 28px;margin-left:var(--lat)}
+.migalha{font-size:13px;color:var(--mudo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.migalha b{color:var(--noite);font-weight:600}.migalha i{font-style:normal;color:var(--fraco);margin:0 6px}
+.barra .esp{flex:1}
+.menu-btn{display:none !important}
+.veu{display:none}
+main{margin-left:var(--lat);padding:28px max(32px,calc((100vw - var(--lat) - 1120px) / 2)) 96px}
+@media(max-width:900px){
+  .lateral{transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+  body.menu-aberto .lateral{transform:none}
+  .veu{position:fixed;inset:0;background:rgba(11,20,36,.35);z-index:35}
+  body.menu-aberto .veu{display:block}
+  .barra,main{margin-left:0}.barra{padding:0 14px}
+  main{padding:20px 16px 96px}
+  .menu-btn{display:inline-flex !important}
+  .barra .txt-site{display:none}
+}
+/* base */
+h1{font-size:22px;font-weight:700;color:var(--noite);letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;color:var(--noite)}
+.card{background:#fff;border-radius:var(--r);padding:20px;border:1px solid var(--linha)}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--linha2);background:#fff;color:var(--texto);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{background:#F6F7F9;border-color:#C4C9D2}
+.btn.prim{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.btn.prim:hover{background:var(--vermelho2);border-color:var(--vermelho2)}
+.btn.escuro{background:#fff;border-color:#080808;color:#080808}
+.btn.escuro:hover{background:#F2F2F2}
+.btn.perigo{color:#B42318}
+.btn.perigo:hover{background:#FEF3F2;border-color:#FDA29B}
+.btn.ic{width:36px;padding:0}
+.btn:disabled{opacity:.45;cursor:default}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:#344054}
+.ajuda{font-size:12.5px;color:var(--mudo);margin-top:5px}
+input[type=text],input[type=password],input[type=search],input[type=datetime-local],input[type=number],select,textarea{width:100%;border:1px solid var(--linha2);border-radius:8px;padding:9px 12px;background:#fff;outline:none;font-size:14px;transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{border-color:#98A2B3;box-shadow:0 0 0 4px rgba(11,20,36,.07)}
+textarea{resize:vertical;min-height:90px}
+textarea.corpo{min-height:340px;line-height:1.6}
+.grade{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.campo{margin-bottom:16px}
+.cont{font-size:12px;color:var(--mudo);text-align:right;margin-top:3px}
+.cont.alerta{color:#B42318}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cab p{color:var(--mudo);font-size:13.5px;margin-top:4px;max-width:680px}
+/* listas */
+.lista{margin-top:16px;background:#fff;border:1px solid var(--linha);border-radius:var(--r);overflow:hidden}
+.lista .vazio{border:0;border-radius:0}
+.item{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid #EEF0F3}
+.item:last-child,.anuncio:last-child{border-bottom:0}
+.item:hover,.anuncio:hover{background:#FAFBFC}
+.item img{width:76px;height:50px;object-fit:cover;border-radius:6px;background:var(--fundo);display:block}
+.item .t{font-weight:600;color:var(--noite);margin-bottom:3px;line-height:1.35}
+.item .m{font-size:12.5px;color:var(--mudo)}
+.item .acoes{display:flex;gap:6px}
+@media(max-width:640px){.item{grid-template-columns:64px 1fr;padding:12px}.item img{width:64px;height:44px}.item .acoes{grid-column:1/-1;justify-content:flex-end}}
+.selo{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:6px;margin-right:6px;vertical-align:1px;border:1px solid transparent}
+.selo.pub{background:#ECFDF3;color:var(--ok);border-color:#ABEFC6}.selo.ras{background:#F2F4F7;color:#475467;border-color:#E4E7EC}.selo.agen{background:#FFFAEB;color:#B54708;border-color:#FEDF89}
+.selo.dest{background:#FEF3F2;color:#B42318;border-color:#FECDCA}
+.foto{border:1.5px dashed var(--linha2);border-radius:10px;padding:18px;text-align:center;background:#FAFBFC;cursor:pointer;color:var(--mudo);font-size:13.5px}
+.foto:hover{border-color:#98A2B3}
+.foto img{max-width:100%;max-height:280px;border-radius:6px;display:block;margin:0 auto 10px}
+.foto.arrastando{border-color:#080808;background:#F5F5F5}
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--noite);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;font-size:13.5px;z-index:60;box-shadow:0 12px 32px rgba(16,24,40,.22);max-width:92vw}
+.aviso.erro{background:#B42318}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#080808}
+.login .card{width:100%;max-width:380px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login img{height:58px;display:block;margin:0 auto 16px}
+.login .btn{height:42px}
+.vazio{padding:40px 20px;text-align:center;color:var(--mudo);background:#fff;border:1px dashed var(--linha2);border-radius:var(--r)}
+.plantao{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.plantao .campo{flex:1;min-width:240px;margin:0}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;height:38px;font-size:13.5px;color:#344054}
+.chk input{width:17px;height:17px;accent-color:#080808}
+.barra-edit{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:12px 20px;margin:24px -20px -20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;border-radius:0 0 var(--r) var(--r)}
+.oculto{display:none !important}
+.arte-tela{position:relative;border-radius:10px;overflow:hidden;background:#0B1424;aspect-ratio:16/9;cursor:grab;touch-action:none;user-select:none}
+.arte-tela.arrastando{cursor:grabbing}
+.arte-tela.vazia{cursor:pointer}
+.arte-tela canvas{width:100%;height:100%;display:block}
+.arte-vazio{position:absolute;inset:0 0 auto 0;height:36%;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px;background:rgba(11,20,36,.45);pointer-events:none;text-align:center;padding:16px}
+.arte-vazio small{font-weight:500;opacity:.8;font-size:13px}
+.arte-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}
+.arte-ctl label{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mudo);font-weight:500}
+.arte-ctl input[type=range]{width:160px;accent-color:var(--vermelho)}
+.arte-busca{position:relative}
+.arte-res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--linha2);border-radius:10px;box-shadow:0 12px 32px rgba(11,20,36,.14);z-index:20;max-height:340px;overflow:auto}
+.arte-res button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer;border-bottom:1px solid #F0F2F5}
+.arte-res button:hover,.arte-res button:focus{background:#F6F7F9;outline:none}
+.arte-res img{width:56px;height:38px;object-fit:cover;border-radius:5px;flex:none;background:#EAECF0}
+.arte-res b{display:block;font-weight:600;color:var(--noite);font-size:13.5px;line-height:1.3}
+.arte-res small{color:var(--mudo);font-size:12px}
+.arte-vinc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13px}
+.arte-vinc b{color:var(--noite)}
+.arte-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:32px;align-items:start}
+.arte-esq{position:sticky;top:84px}
+.arte-dir{display:flex;flex-direction:column;gap:18px;min-width:0}
+.arte-dir .campo{margin:0}
+.arte-acoes{display:flex;gap:10px;flex-wrap:wrap}
+.arte-acoes .btn{flex:1 1 180px;justify-content:center;height:44px;font-size:14.5px}
+.ig-linha{font-size:13px;color:var(--mudo);margin-top:-8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ig-linha b{color:var(--texto)}.ig-linha a{color:var(--vermelho);font-weight:600}
+.ico-ext{display:flex;gap:16px;margin-top:8px}
+.lnk{border:0;background:none;padding:2px 0;font-weight:600;font-size:13px;color:var(--mudo);cursor:pointer;border-bottom:1.5px solid transparent}
+.lnk:hover{color:var(--texto)}
+.lnk.on{color:#080808;border-bottom-color:#080808}
+@media(max-width:899px){.arte-grid{grid-template-columns:1fr;gap:20px}.arte-esq{position:static}}
+.ico-sel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ico-sel button.nenhum{color:var(--fraco)}
+.ico-sel button{height:42px;border:1px solid var(--linha2);border-radius:9px;background:#fff;color:#080808;display:inline-grid;place-items:center;cursor:pointer;padding:0 8px}
+.ico-sel button.txt{color:var(--texto);font-size:12.5px;font-weight:600}
+.ico-sel button:hover{background:#F2F2F2}
+.ico-sel button.on{border-color:#080808;box-shadow:0 0 0 2px rgba(8,8,8,.15);background:#F2F2F2}
+.arte-leg{padding-top:18px;border-top:1px solid var(--linha)}
+.arte-leg h3{font-size:15px;margin-bottom:4px;color:var(--noite)}
+.arte-leg textarea{width:100%;min-height:230px;margin-top:10px}
+.modal-fundo{position:fixed;inset:0;background:rgba(11,20,36,.55);z-index:60;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:32px 16px}
+.modal{background:#fff;border-radius:14px;max-width:1040px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(11,20,36,.3)}
+.modal h2{margin:0 0 4px;font-size:20px}
+@media (max-width:899px){.modal-fundo{padding:0}.modal{border-radius:0;min-height:100%;padding:18px}}
+@media(max-width:640px){.barra-edit [data-ir="lista"]{display:none}}
+.anuncio{display:grid;grid-template-columns:minmax(0,320px) 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid #EEF0F3}
+.anuncio .mini{width:100%;max-height:110px;object-fit:contain;background:#F2F4F7;border-radius:6px;display:block}
+.anuncio.pop{grid-template-columns:180px 1fr auto}
+.anuncio .t{font-weight:600;color:var(--noite);margin-bottom:4px}
+.anuncio .m{font-size:12.5px;color:var(--mudo);word-break:break-all}
+.anuncio .acoes{display:flex;gap:6px;align-items:center}
+@media(max-width:760px){.anuncio,.anuncio.pop{grid-template-columns:1fr}.anuncio .acoes{justify-content:flex-end}}
+.prev-pub{max-width:100%;display:block;margin:0 auto 10px;border-radius:4px}
+/* números */
+.seg{display:inline-flex;background:#EAECF0;border-radius:9px;padding:3px;gap:2px}
+.seg button{height:30px;padding:0 12px;border:0;background:none;border-radius:7px;font-weight:600;font-size:13px;color:var(--mudo);cursor:pointer}
+.seg button.on{background:#fff;color:var(--noite);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--linha);border-radius:var(--r);padding:16px 18px}
+.kpi .r{font-size:12.5px;color:var(--mudo);font-weight:500}
+.kpi .v{font-size:26px;font-weight:700;color:var(--noite);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12px;color:var(--mudo)}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.bloco-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linha)}
+.bloco-cab p{font-size:12.5px;color:var(--mudo);margin-top:2px}
+.bloco-corpo{padding:16px 18px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1000px){.duas{grid-template-columns:1fr}}
+.duas .bloco{margin-bottom:0}
+.duas+.bloco,.duas+.duas{margin-top:16px}
+table.tab{width:100%;border-collapse:collapse;font-size:13.5px}
+.tab th{text-align:left;font-size:12px;font-weight:600;color:var(--mudo);padding:9px 18px;border-bottom:1px solid var(--linha);background:#FAFBFC;white-space:nowrap}
+.tab td{padding:10px 18px;border-bottom:1px solid #F0F1F4;vertical-align:middle}
+.tab tr:last-child td{border-bottom:0}
+.tab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab .nome{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .sem{color:var(--mudo);text-align:center;padding:22px}
+@media(max-width:640px){.tab .nome{white-space:normal;max-width:none;overflow:visible}.tab th,.tab td{padding:9px 12px}.bloco-cab{padding:12px 14px;flex-wrap:wrap}}
+.rolar{overflow-x:auto}
+.graf{position:relative}
+.graf svg{display:block;width:100%;height:220px}
+.graf .dica{position:absolute;pointer-events:none;background:var(--noite);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;opacity:0;transition:opacity .08s}
+.aviso-ga{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:var(--r);color:#7A2E0E;font-size:13.5px;margin-bottom:16px}
+.aviso-ga ol{margin:6px 0 0 18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+'use strict';
+const API = '/api/painel';
+let CSRF = '', EU = null, EDITORIAS = [], CIDADES = [], ABA = 'lista';
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function aviso(msg, erro) {
+  document.querySelectorAll('.aviso').forEach(a => a.remove());
+  const d = document.createElement('div');
+  d.className = 'aviso' + (erro ? ' erro' : ''); d.textContent = msg; d.setAttribute('role', 'status');
+  document.body.appendChild(d); setTimeout(() => d.remove(), erro ? 5000 : 2800);
+}
+
+async function api(acao, { metodo = 'GET', dados = null, form = null, params = {} } = {}) {
+  const q = new URLSearchParams({ acao, ...params });
+  const op = { method: metodo, credentials: 'same-origin', headers: {} };
+  if (metodo === 'POST') {
+    op.headers['X-CSRF'] = CSRF;
+    if (form) op.body = form; else { op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(dados || {}); }
+  }
+  let r, j;
+  try { r = await fetch(API + '?' + q, op); j = await r.json(); }
+  catch (e) { throw new Error('Sem conexão com o servidor. Confira a internet.'); }
+  if (!r.ok) {
+    if (j && j.sem_sessao && acao !== 'eu') { telaLogin(); }
+    throw new Error((j && j.erro) || 'Erro inesperado.');
+  }
+  return j;
+}
+
+// ── Login ──
+function telaLogin() {
+  app.innerHTML = `
+  <div class="login"><form class="card" id="f">
+    <img src="/assets/gazeta/logo-ink.png" alt="Gazeta de Alphaville">
+    <h1 style="font-size:20px;text-align:center;margin-bottom:18px">Painel de publicação</h1>
+    <div class="campo"><label for="u">Usuário</label><input type="text" id="u" autocomplete="username" autocapitalize="none" required></div>
+    <div class="campo"><label for="s">Senha</label><input type="password" id="s" autocomplete="current-password" required></div>
+    <button class="btn prim" style="width:100%" id="b">Entrar</button>
+  </form></div>`;
+  const f = document.getElementById('f');
+  document.getElementById('u').focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = document.getElementById('b'); b.disabled = true; b.textContent = 'Entrando...';
+    try {
+      const r = await fetch(API + '?acao=entrar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario: f.u.value, senha: f.s.value }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar.');
+      await iniciar();
+    } catch (err) { aviso(err.message, true); b.disabled = false; b.textContent = 'Entrar'; }
+  };
+}
+
+const IC = {
+  materias: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/>',
+  plantao: '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.93 4.93l.71.71"/>',
+  banners: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  popups: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 4v5M10 4v5"/>',
+  numeros: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+  site: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  senha: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  arte: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>',
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const TITULOS = { lista: 'Matérias', artes: 'Criar arte', plantao: 'Plantão', banner: 'Banners', popup: 'Pop-ups', numeros: 'Números', senha: 'Trocar senha' };
+
+function topo() {
+  const item = (ir, aba, nome, icone) => `<a href="#" data-ir="${ir}" class="${ABA === aba ? 'ativa' : ''}">${ic(icone)}${nome}</a>`;
+  const ini = String(EU.nome || EU.usuario || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  return `<div class="veu" id="veu"></div>
+  <aside class="lateral" aria-label="Menu do painel">
+    <a href="#" class="lat-marca" data-ir="lista"><img src="/assets/gazeta/logo-ink.png" alt="Gazeta"><span>Painel<small>Gazeta de Alphaville</small></span></a>
+    <nav class="lat-nav">
+      <div class="lat-sec">Conteúdo</div>
+      ${item('lista', 'lista', 'Matérias', 'materias')}
+      ${item('artes', 'artes', 'Criar arte', 'arte')}
+      ${item('plantao', 'plantao', 'Plantão', 'plantao')}
+      <div class="lat-sec">Publicidade</div>
+      ${item('banners', 'banner', 'Banners', 'banners')}
+      ${item('popups', 'popup', 'Pop-ups', 'popups')}
+      <div class="lat-sec">Desempenho</div>
+      ${item('numeros', 'numeros', 'Números', 'numeros')}
+    </nav>
+    <div class="lat-pe">
+      <a href="/" target="_blank" rel="noopener">${ic('site')}Ver o site</a>
+      <a href="#" data-ir="senha" class="${ABA === 'senha' ? 'ativa' : ''}">${ic('senha')}Trocar senha</a>
+      <div class="eu"><span class="avatar">${esc(ini)}</span><div><div class="n">${esc(EU.nome)}</div><div class="u">${esc(EU.usuario || '')}</div></div>
+        <button class="sair" id="sair" title="Sair" aria-label="Sair">${ic('sair')}</button></div>
+    </div>
+  </aside>
+  <header class="barra">
+    <button class="btn ic menu-btn" id="menuBtn" aria-label="Abrir menu">${ic('menu')}</button>
+    <div class="migalha">Painel<i>/</i><b>${TITULOS[ABA] || ''}</b></div>
+    <span class="esp"></span>
+    <a class="btn" href="/" target="_blank" rel="noopener">${ic('site')}<span class="txt-site">Ver o site</span></a>
+  </header>`;
+}
+
+function ligarTopo() {
+  app.querySelectorAll('[data-ir]').forEach(a => a.onclick = e => { e.preventDefault(); ir(a.dataset.ir); });
+  document.getElementById('sair').onclick = async () => { try { await api('sair', { metodo: 'POST' }); } catch (e) {} telaLogin(); };
+  const fechar = () => document.body.classList.remove('menu-aberto');
+  document.getElementById('menuBtn').onclick = () => document.body.classList.toggle('menu-aberto');
+  document.getElementById('veu').onclick = fechar;
+}
+
+function ir(tela, id) {
+  window.onbeforeunload = null; window.onresize = null;
+  document.body.classList.remove('menu-aberto');
+  window.scrollTo(0, 0);
+  ABA = ['banners', 'banner'].includes(tela) ? 'banner' : ['popups', 'popup'].includes(tela) ? 'popup'
+    : ['plantao', 'numeros', 'senha', 'artes'].includes(tela) ? tela : 'lista';
+  if (tela === 'banners' || tela === 'popups') { history.replaceState(null, '', '#' + tela); telaAnuncios(ABA); return; }
+  if (tela === 'banner' || tela === 'popup') { history.replaceState(null, '', '#' + tela + '-' + (id || 'novo')); telaAnuncio(tela, id); return; }
+  if (tela === 'plantao') { history.replaceState(null, '', '#plantao'); telaPlantao(); return; }
+  if (tela === 'numeros') { history.replaceState(null, '', '#numeros'); telaNumeros(); return; }
+  if (tela === 'artes') { history.replaceState(null, '', '#artes'); telaArtes(); return; }
+  if (tela === 'lista') { history.replaceState(null, '', '#'); telaLista(); }
+  else if (tela === 'nova') { history.replaceState(null, '', '#nova'); telaEditor(null); }
+  else if (tela === 'editar') { history.replaceState(null, '', '#editar-' + id); telaEditor(id); }
+  else if (tela === 'senha') telaSenha();
+}
+
+// ── Lista + plantão ──
+const fmtData = iso => { try { return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); } catch (e) { return iso; } };
+
+async function telaPlantao() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Plantão</h1>
+      <p>Até 5 alertas urgentes. Os ligados aparecem com o selo PLANTÃO numa faixa embaixo do cabeçalho do site (Gazeta e aaah!), um de cada vez, trocando a cada 6 segundos. Sem nenhum ligado, a faixa some.</p></div></div>
+    <div class="card">
+      <div id="pls"><div class="ajuda">Carregando...</div></div>
+      <div class="linha" style="justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--linha)">
+        <button type="button" class="btn" id="padd">${ic('mais')}Adicionar plantão</button>
+        <button type="button" class="btn escuro" id="ps">Salvar plantões</button>
+      </div>
+    </div>
+  </main>`;
+  ligarTopo();
+  let itens = [], max = 5;
+  const lista = document.getElementById('pls'), add = document.getElementById('padd');
+  const ler = () => [...lista.querySelectorAll('.pl')].map(l => ({ titulo: l.querySelector('input[type=text]').value, ativo: l.querySelector('input[type=checkbox]').checked }));
+  const desenhar = () => {
+    lista.innerHTML = itens.length ? itens.map((x, k) => `<div class="pl plantao" style="margin-bottom:12px">
+        <div class="campo"><label for="pt${k}">Plantão ${k + 1}</label><input type="text" id="pt${k}" maxlength="160" value="${esc(x.titulo)}" placeholder="Ex.: Defesa Civil emite alerta de chuva forte até as 18h"></div>
+        <label class="chk"><input type="checkbox" ${x.ativo ? 'checked' : ''}> Ligado</label>
+        <button type="button" class="btn ic perigo" data-rem="${k}" aria-label="Remover plantão ${k + 1}" title="Remover"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+      </div>`).join('') : '<div class="ajuda" style="margin:0 0 4px">Nenhum plantão. A faixa está escondida.</div>';
+    lista.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { itens = ler(); itens.splice(+b.dataset.rem, 1); desenhar(); });
+    add.disabled = itens.length >= max;
+    add.title = itens.length >= max ? `No máximo ${max} plantões` : '';
+  };
+  add.onclick = () => { itens = ler(); if (itens.length < max) { itens.push({ titulo: '', ativo: true }); desenhar(); document.getElementById('pt' + (itens.length - 1)).focus(); } };
+  try { const r = await api('plantao'); itens = r.itens; max = r.max; } catch (e) { aviso(e.message, true); }
+  if (!itens.length) itens = [{ titulo: '', ativo: false }];
+  desenhar();
+  document.getElementById('ps').onclick = async () => {
+    const dados = ler();
+    if (dados.some(x => x.ativo && !x.titulo.trim())) return aviso('Escreva o texto de cada plantão ligado (ou desligue).', true);
+    try {
+      const r = await api('plantao', { metodo: 'POST', dados: { itens: dados } });
+      itens = r.itens.length ? r.itens : [{ titulo: '', ativo: false }]; desenhar();
+      const n = r.itens.filter(x => x.ativo).length;
+      aviso(n ? (n === 1 ? '1 plantão no ar.' : n + ' plantões no ar.') : 'Plantão desligado: a faixa saiu do site.');
+    } catch (e) { aviso(e.message, true); }
+  };
+}
+
+async function telaLista() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Matérias</h1><p>Tudo o que está no site, rascunhos e agendadas.</p></div>
+      <button class="btn prim" id="nova">${ic('mais')}Nova matéria</button></div>
+    <div class="linha">
+      <input type="search" id="busca" placeholder="Buscar por título ou autor" style="flex:1;min-width:200px">
+      <select id="filtro" style="width:auto"><option value="">Todas</option><option value="publicado">Publicadas</option><option value="rascunho">Rascunhos</option><option value="revisao">Para revisar</option><option value="arquivada">Arquivadas</option></select>
+    </div>
+    <div class="lista" id="lista"><div class="vazio">Carregando...</div></div>
+  </main>`;
+  ligarTopo();
+  document.getElementById('nova').onclick = () => ir('nova');
+  let t;
+  const carregar = async () => {
+    const el = document.getElementById('lista'); if (!el) return;
+    try {
+      const { posts } = await api('listar', { params: { busca: document.getElementById('busca').value, status: document.getElementById('filtro').value } });
+      if (!posts.length) { el.innerHTML = '<div class="vazio">Nenhuma matéria ainda. Clique em "+ Nova matéria" para começar.</div>'; return; }
+      const agora = Date.now();
+      el.innerHTML = posts.map(p => {
+        const agendada = p.status === 'publicado' && new Date(p.publicado_em).getTime() > agora;
+        const selo = p.status === 'rascunho' ? '<span class="selo ras">Rascunho</span>' : p.status === 'revisao' ? '<span class="selo agen">Para revisar</span>' : p.status === 'arquivada' ? '<span class="selo ras">Arquivada</span>' : agendada ? '<span class="selo agen">Agendada</span>' : '<span class="selo pub">No ar</span>';
+        const dest = p.destaque === 'principal' ? '<span class="selo dest">Destaque principal</span>' : '';
+        return `<div class="item">
+          <img src="${esc(p.capa || '/capa-padrao.svg')}" alt="" loading="lazy">
+          <div><div class="t">${esc(p.titulo)}</div>
+            <div class="m">${selo}${dest}${esc(p.editoria_nome)} · ${esc(p.cidade_nome)} · ${fmtData(p.publicado_em)} · por ${esc(p.autor)}</div></div>
+          <div class="acoes">
+            ${p.status === 'publicado' && !agendada ? `<a class="btn" href="/noticia/${esc(p.slug)}" target="_blank" rel="noopener">Ver</a>` : ''}
+            <button class="btn escuro" data-editar="${esc(p.id)}">Editar</button>
+          </div></div>`;
+      }).join('');
+      el.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => ir('editar', b.dataset.editar));
+    } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
+  };
+  document.getElementById('busca').oninput = () => { clearTimeout(t); t = setTimeout(carregar, 300); };
+  document.getElementById('filtro').onchange = carregar;
+  carregar();
+}
+
+// ── Editor ──
+const isoParaLocal = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const localParaIso = v => { if (!v) return ''; const d = new Date(v); const off = -d.getTimezoneOffset(), s = off >= 0 ? '+' : '-', a = Math.abs(off);
+  return v + ':00' + s + String(Math.floor(a/60)).padStart(2,'0') + ':' + String(a%60).padStart(2,'0'); };
+
+async function reduzirFoto(arquivo) {
+  // reduz no navegador (já corrige foto de celular "de lado") e manda JPG
+  const bmp = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => null);
+  if (!bmp) return arquivo;
+  const max = 1600, esc = Math.min(1, max / bmp.width);
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * esc); c.height = Math.round(bmp.height * esc);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(b => r(b || arquivo), 'image/jpeg', 0.86));
+}
+
+async function telaEditor(id) {
+  app.innerHTML = topo() + `<main><div class="vazio">Carregando...</div></main>`;
+  ligarTopo();
+  let p = { id: '', titulo: '', linha_fina: '', corpo: '', editoria: '', cidade: '', autor: EU.nome || 'Redação Gazeta', fonte: '', imagem: '', destaque: 'normal', status: 'publicado', publicado_em: '' };
+  if (id) { try { p = (await api('obter', { params: { id } })).post; } catch (e) { aviso(e.message, true); return ir('lista'); } }
+  const op = (lista, sel) => '<option value="">Escolha...</option>' + lista.map(v => `<option value="${esc(v.slug)}" ${v.slug === sel ? 'selected' : ''}>${esc(v.nome)}</option>`).join('');
+  app.querySelector('main').innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:16px">
+      <h1>${id ? 'Editar matéria' : 'Nova matéria'}</h1>
+      <button class="btn" data-ir="lista">Voltar para a lista</button>
+    </div>
+    <form class="card" id="f" novalidate>
+      <div class="campo"><label for="titulo">Título *</label>
+        <input type="text" id="titulo" maxlength="200" value="${esc(p.titulo)}" placeholder="Frase na ordem direta, com verbo. Ex.: Prefeitura abre 300 vagas em creches">
+        <div class="cont" id="ct"></div></div>
+      <div class="campo"><label for="linha_fina">Linha fina</label>
+        <textarea id="linha_fina" maxlength="400" style="min-height:70px" placeholder="Uma ou duas frases que resumem a notícia. Aparece embaixo do título e nos cards.">${esc(p.linha_fina)}</textarea></div>
+      <div class="grade g3">
+        <div class="campo"><label for="editoria">Editoria *</label><select id="editoria">${op(EDITORIAS, p.editoria)}</select></div>
+        <div class="campo"><label for="cidade">Cidade *</label><select id="cidade">${op(CIDADES, p.cidade)}</select></div>
+        <div class="campo"><label for="autor">Autor</label><input type="text" id="autor" maxlength="80" value="${esc(p.autor)}"></div>
+      </div>
+      <div class="campo"><label>Foto principal</label>
+        <div class="foto" id="foto" tabindex="0" role="button" aria-label="Escolher foto">
+          <img id="fprev" class="${p.imagem ? '' : 'oculto'}" src="${esc(p.imagem || '')}" alt="">
+          <div id="ftxt">${p.imagem ? 'Clique para trocar a foto' : 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'}</div>
+          <input type="file" id="farq" accept="image/jpeg,image/png,image/webp" class="oculto">
+        </div>
+        <div class="linha" style="margin-top:8px"><button type="button" class="btn" id="fart">${ic('arte')}Criar arte para o Instagram</button>
+        <button type="button" class="btn perigo ${p.imagem ? '' : 'oculto'}" id="frem">Remover foto</button>
+        <span class="ajuda">Use fotos reais da cidade. Sem foto, o site gera uma capa com a cor da editoria.</span></div></div>
+      <div class="campo"><label for="corpo">Texto da matéria</label>
+        <textarea id="corpo" class="corpo" placeholder="Escreva o texto. Deixe uma linha em branco entre um parágrafo e outro.">${esc(p.corpo)}</textarea></div>
+      <div class="campo"><label for="fonte">Fonte</label><input type="text" id="fonte" maxlength="120" value="${esc(p.fonte)}" placeholder="Ex.: SECOM · Prefeitura de Barueri. Em branco: Redação"></div>
+      <div class="grade g3">
+        <div class="campo"><label for="destaque">Lugar na capa</label><select id="destaque">
+          <option value="normal" ${p.destaque === 'normal' ? 'selected' : ''}>Lista de notícias</option>
+          <option value="principal" ${p.destaque === 'principal' ? 'selected' : ''}>Destaque principal (abre a capa)</option></select>
+          <div class="ajuda">Só uma matéria fica como destaque principal.</div></div>
+        <div class="campo"><label for="status">Situação</label><select id="status">
+          <option value="publicado" ${p.status === 'publicado' ? 'selected' : ''}>Publicar</option>
+          <option value="rascunho" ${p.status === 'rascunho' ? 'selected' : ''}>Rascunho (não aparece no site)</option>
+          ${p.status === 'revisao' ? '<option value="revisao" selected>Para revisar (não aparece no site)</option>' : ''}
+          ${p.status === 'arquivada' ? '<option value="arquivada" selected>Arquivada (não aparece no site)</option>' : ''}</select></div>
+        <div class="campo"><label for="publicado_em">Data e hora</label><input type="datetime-local" id="publicado_em" value="${isoParaLocal(p.publicado_em)}">
+          <div class="ajuda">Data no futuro: a matéria só entra no ar nesse horário.</div></div>
+      </div>
+      <div class="barra-edit">
+        ${id ? '<button type="button" class="btn perigo" id="excluir" style="margin-right:auto">Excluir matéria</button>' : ''}
+        <button type="button" class="btn" data-ir="lista">Cancelar</button>
+        <button type="submit" class="btn prim" id="salvar">${id ? 'Salvar alterações' : 'Salvar'}</button>
+      </div>
+    </form>`;
+  app.querySelectorAll('main [data-ir]').forEach(a => a.onclick = e => { e.preventDefault(); ir(a.dataset.ir); });
+  const f = document.getElementById('f');
+  let imagem = p.imagem, alterado = false;
+  f.addEventListener('input', () => { alterado = true; });
+  const ct = document.getElementById('ct'), tit = document.getElementById('titulo');
+  const contar = () => { const n = tit.value.length; ct.textContent = n + ' caracteres' + (n > 90 ? ' (longo para a capa)' : ''); ct.className = 'cont' + (n > 90 ? ' alerta' : ''); };
+  tit.oninput = contar; contar();
+  // foto
+  const caixa = document.getElementById('foto'), arq = document.getElementById('farq'), prev = document.getElementById('fprev'), txt = document.getElementById('ftxt'), rem = document.getElementById('frem');
+  const enviar = async file => {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return aviso('Envie a foto em JPG, PNG ou WEBP.', true);
+    txt.textContent = 'Enviando foto...';
+    try {
+      const fd = new FormData(); fd.append('foto', await reduzirFoto(file), 'foto.jpg');
+      const r = await api('foto', { metodo: 'POST', form: fd });
+      imagem = r.imagem; alterado = true;
+      prev.src = imagem; prev.classList.remove('oculto'); rem.classList.remove('oculto'); txt.textContent = 'Clique para trocar a foto';
+    } catch (e) { aviso(e.message, true); txt.textContent = imagem ? 'Clique para trocar a foto' : 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'; }
+  };
+  caixa.onclick = () => arq.click();
+  caixa.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); arq.click(); } };
+  arq.onchange = () => enviar(arq.files[0]);
+  caixa.ondragover = e => { e.preventDefault(); caixa.classList.add('arrastando'); };
+  caixa.ondragleave = () => caixa.classList.remove('arrastando');
+  caixa.ondrop = e => { e.preventDefault(); caixa.classList.remove('arrastando'); enviar(e.dataTransfer.files[0]); };
+  rem.onclick = () => { imagem = ''; alterado = true; prev.classList.add('oculto'); rem.classList.add('oculto'); txt.textContent = 'Clique ou arraste uma foto aqui (JPG, PNG ou WEBP)'; };
+  document.getElementById('fart').onclick = () => {
+    const lf = document.getElementById('linha_fina').value.trim();
+    abrirArteModal({ titulo: tit.value, apoio: lf.length <= 110 ? lf : '', cidade: nomeCid(document.getElementById('cidade').value), editoria: nomeEd(document.getElementById('editoria').value), postId: p.id && p.status === 'publicado' ? p.id : 0, imagem });
+  };
+  // salvar
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const v = k => document.getElementById(k).value;
+    if (!v('titulo').trim()) return aviso('Escreva o título.', true);
+    if (!v('editoria')) return aviso('Escolha a editoria.', true);
+    if (!v('cidade')) return aviso('Escolha a cidade.', true);
+    const b = document.getElementById('salvar'); b.disabled = true; b.textContent = 'Salvando...';
+    try {
+      const dados = { id: p.id, titulo: v('titulo'), linha_fina: v('linha_fina'), corpo: v('corpo'), editoria: v('editoria'), cidade: v('cidade'), autor: v('autor'),
+        fonte: v('fonte'), imagem, destaque: v('destaque'), status: v('status'), publicado_em: localParaIso(v('publicado_em')) };
+      const r = await api('salvar', { metodo: 'POST', dados });
+      alterado = false;
+      const noAr = r.post.status === 'publicado' && new Date(r.post.publicado_em).getTime() <= Date.now();
+      aviso(r.post.status === 'rascunho' ? 'Rascunho salvo.' : noAr ? 'Matéria publicada no site.' : 'Matéria agendada.');
+      ir('lista');
+    } catch (err) { aviso(err.message, true); b.disabled = false; b.textContent = id ? 'Salvar alterações' : 'Salvar'; }
+  };
+  const ex = document.getElementById('excluir');
+  if (ex) ex.onclick = async () => {
+    if (!confirm('Excluir esta matéria de vez? Não dá para desfazer.')) return;
+    try { await api('excluir', { metodo: 'POST', dados: { id: p.id } }); aviso('Matéria excluída.'); ir('lista'); } catch (e) { aviso(e.message, true); }
+  };
+  window.onbeforeunload = () => alterado ? 'Há alterações não salvas.' : undefined;
+}
+
+// ── Publicidade (banners) e Pop-ups ──
+const NOMES = { banner: { um: 'banner', novo: 'Novo banner', lista: 'Banners' }, popup: { um: 'pop-up', novo: 'Novo pop-up', lista: 'Pop-ups' } };
+const FREQ = { dia: 'Uma vez por dia', visita: 'Uma vez por visita', sempre: 'Toda vez que abrir o site', uma_vez: 'Uma única vez' };
+const ONDE = { todas: 'Site todo', inicio: 'Só na página inicial', materias: 'Só nas matérias' };
+const opcLocal = iso => iso ? isoParaLocal(iso) : '';
+function estado(a, agora) {
+  if (!+a.ativo) return ['ras', 'Desligado'];
+  const t = x => new Date(x).getTime(), ag = t(agora);
+  if (a.inicio && t(a.inicio) > ag) return ['agen', 'Agendado para ' + fmtData(a.inicio)];
+  if (a.fim && t(a.fim) <= ag) return ['ras', 'Encerrado em ' + fmtData(a.fim)];
+  return ['pub', 'No ar' + (a.fim ? ' até ' + fmtData(a.fim) : '')];
+}
+
+async function telaAnuncios(tipo) {
+  const N = NOMES[tipo];
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>${N.lista}</h1>
+    <p>${tipo === 'banner'
+      ? 'Os banners ligados passam em sequência, nesta ordem, no topo de todas as páginas (ao lado do logo) e no fim de cada matéria, na Gazeta e no aaah!. JPG, PNG ou GIF animado, na proporção 728 × 90 (ou o dobro, 1456 × 180).'
+      : 'Só um pop-up aparece por vez: se houver mais de um no ar, vale o que foi salvo por último. Para tirar do site, desligue ou coloque data de fim.'}</p></div>
+      <button class="btn prim" id="novo">${ic('mais')}${N.novo}</button></div>
+    ${tipo === 'banner' ? `<div class="card" style="margin-bottom:16px"><div class="plantao" style="gap:24px">
+      <div><label>Tamanho do slide no site</label>
+        <div class="seg" id="tam"><button type="button" data-t="pequeno">728 × 90</button><button type="button" data-t="grande">1456 × 180</button></div>
+        <div class="ajuda" id="tamaj"></div></div>
+      <div class="linha" style="align-items:flex-end;gap:10px">
+        <div style="width:200px"><label for="tempo">Tempo de cada banner (segundos)</label><input type="number" id="tempo" min="2" max="30" step="1"></div>
+        <button class="btn escuro" id="tsalvar">Salvar tempo</button></div>
+    </div></div>` : ''}
+    <div class="lista" id="lista"><div class="vazio">Carregando...</div></div>
+  </main>`;
+  ligarTopo();
+  document.getElementById('novo').onclick = () => ir(tipo);
+  const carregar = async () => {
+    const el = document.getElementById('lista'); if (!el) return;
+    try {
+      const r = await api('anuncios', { params: { tipo } });
+      if (tipo === 'banner') { document.getElementById('tempo').value = r.tempo; marcarTam(r.tamanho); }
+      if (!r.itens.length) { el.innerHTML = `<div class="vazio">Nenhum ${N.um} ainda. Clique em "+ ${N.novo}".</div>`; return; }
+      let mostrando = tipo === 'popup' ? (r.itens.find(a => estado(a, r.agora)[0] === 'pub') || {}).id : null;
+      const seta = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d < 0 ? 'M18 15l-6-6-6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
+      el.innerHTML = r.itens.map((a, i) => {
+        const [cls, txt] = estado(a, r.agora);
+        const extra = tipo === 'popup' ? ` · ${FREQ[a.frequencia] || ''} · ${ONDE[a.onde] || ''} · após ${a.atraso} s` : '';
+        const selo = a.id === mostrando ? '<span class="selo dest">Aparecendo no site</span>' : '';
+        return `<div class="anuncio ${tipo === 'popup' ? 'pop' : ''}">
+          <img class="mini" src="${esc(a.imagem)}" alt="">
+          <div><div class="t">${esc(a.nome || 'Sem nome')}</div>
+            <div class="m"><span class="selo ${cls}">${esc(txt)}</span>${selo}${a.largura ? a.largura + ' × ' + a.altura + ' px' : ''}${extra}</div>
+            <div class="m" style="margin-top:4px">${a.link ? 'Link: ' + esc(a.link) : 'Sem link'}</div></div>
+          <div class="acoes">
+            ${tipo === 'banner' ? `<button class="btn ic" data-mover="${i}" data-d="-1" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>${seta(-1)}</button>
+              <button class="btn ic" data-mover="${i}" data-d="1" aria-label="Descer" ${i === r.itens.length - 1 ? 'disabled' : ''}>${seta(1)}</button>` : ''}
+            <button class="btn escuro" data-editar="${a.id}">Editar</button>
+          </div></div>`;
+      }).join('');
+      el.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => ir(tipo, b.dataset.editar));
+      el.querySelectorAll('[data-mover]').forEach(b => b.onclick = async () => {
+        const ids = r.itens.map(a => a.id), i = +b.dataset.mover, j = i + +b.dataset.d;
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        try { await api('banners_ordem', { metodo: 'POST', dados: { ids } }); aviso('Ordem salva.'); carregar(); } catch (e) { aviso(e.message, true); }
+      });
+    } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
+  };
+  function marcarTam(t) {
+    document.querySelectorAll('#tam button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    document.getElementById('tamaj').textContent = t === 'grande'
+      ? 'Grande: ocupa toda a faixa ao lado do logo. Use arte de 1456 × 180 (ou maior, na mesma proporção) para ficar nítido.'
+      : 'Compacto: no máximo 728 × 90, centralizado.';
+  }
+  if (tipo === 'banner') document.querySelectorAll('#tam button').forEach(b => b.onclick = async () => {
+    try { await api('banner_tamanho', { metodo: 'POST', dados: { tamanho: b.dataset.t } }); marcarTam(b.dataset.t); aviso(b.dataset.t === 'grande' ? 'Slide grande no site.' : 'Slide compacto no site.'); }
+    catch (e) { aviso(e.message, true); }
+  });
+  if (tipo === 'banner') document.getElementById('tsalvar').onclick = async () => {
+    try { await api('banner_tempo', { metodo: 'POST', dados: { segundos: +document.getElementById('tempo').value } }); aviso('Tempo salvo.'); }
+    catch (e) { aviso(e.message, true); }
+  };
+  carregar();
+}
+
+async function telaAnuncio(tipo, id) {
+  const N = NOMES[tipo];
+  app.innerHTML = topo() + `<main><div class="vazio">Carregando...</div></main>`;
+  ligarTopo();
+  let a = { id: 0, tipo, nome: '', imagem: '', largura: 0, altura: 0, link: '', nova_aba: 1, ativo: 1, inicio: '', fim: '', atraso: 5, frequencia: 'dia', onde: 'todas' };
+  if (id) { try { a = (await api('anuncio', { params: { id } })).item; } catch (e) { aviso(e.message, true); return ir(tipo + 's'); } }
+  const sel = (obj, v) => Object.entries(obj).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
+  app.querySelector('main').innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:16px">
+      <h1>${id ? 'Editar ' + N.um : N.novo}</h1>
+      <button class="btn" data-ir="${tipo}s">Voltar para a lista</button>
+    </div>
+    <form class="card" id="f" novalidate>
+      <div class="campo"><label for="nome">${tipo === 'banner' ? 'Anunciante' : 'Nome do pop-up'}</label>
+        <input type="text" id="nome" maxlength="80" value="${esc(a.nome)}" placeholder="${tipo === 'banner' ? 'Ex.: Prefeitura de Barueri, IPTU 2027' : 'Ex.: Campanha de vacinação'}">
+        <div class="ajuda">Só para vocês se organizarem; o leitor não vê.</div></div>
+      <div class="campo"><label>Imagem *</label>
+        <div class="foto" id="foto" tabindex="0" role="button" aria-label="Escolher imagem">
+          <img id="fprev" class="prev-pub ${a.imagem ? '' : 'oculto'}" src="${esc(a.imagem || '')}" alt="">
+          <div id="ftxt">${a.imagem ? 'Clique para trocar a imagem' : 'Clique ou arraste a imagem aqui (JPG, PNG, GIF ou WEBP, até 8 MB)'}</div>
+          <input type="file" id="farq" accept="image/jpeg,image/png,image/gif,image/webp" class="oculto">
+        </div>
+        <div class="ajuda" id="fdim"></div>
+        <div class="ajuda">${tipo === 'banner' ? 'Proporção da faixa: 728 × 90 ou o dobro, 1456 × 180 (melhor no slide grande). Outro formato é cortado nas bordas.' : 'Aparece inteira, em até 1100 px de largura. Horizontal (ex.: 1920 × 1080) fica melhor no computador e no celular.'}</div></div>
+      <div class="grade g2">
+        <div class="campo"><label for="link">Link ao clicar</label>
+          <input type="text" id="link" maxlength="500" value="${esc(a.link)}" placeholder="https://..." inputmode="url">
+          <div class="ajuda">Em branco: a imagem não abre nada ao clicar.</div></div>
+        <div class="campo"><label>&nbsp;</label>
+          <label class="chk"><input type="checkbox" id="nova_aba" ${+a.nova_aba ? 'checked' : ''}> Abrir o link em outra aba</label></div>
+      </div>
+      ${tipo === 'popup' ? `<div class="grade g3">
+        <div class="campo"><label for="atraso">Aparecer depois de (segundos)</label><input type="number" id="atraso" min="0" max="60" value="${esc(a.atraso)}"></div>
+        <div class="campo"><label for="frequencia">Quantas vezes</label><select id="frequencia">${sel(FREQ, a.frequencia)}</select>
+          <div class="ajuda">Por leitor. "Toda vez" pode incomodar quem volta sempre.</div></div>
+        <div class="campo"><label for="onde">Onde</label><select id="onde">${sel(ONDE, a.onde)}</select></div>
+      </div>` : ''}
+      <div class="grade g3">
+        <div class="campo"><label for="inicio">Começa em</label><input type="datetime-local" id="inicio" value="${opcLocal(a.inicio)}">
+          <div class="ajuda">Em branco: começa ao salvar.</div></div>
+        <div class="campo"><label for="fim">Termina em</label><input type="datetime-local" id="fim" value="${opcLocal(a.fim)}">
+          <div class="ajuda">Em branco: fica até desligar.</div></div>
+        <div class="campo"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="ativo" ${+a.ativo ? 'checked' : ''}> Ligado</label></div>
+      </div>
+      <div class="barra-edit">
+        ${id ? `<button type="button" class="btn perigo" id="excluir" style="margin-right:auto">Excluir ${N.um}</button>` : ''}
+        <button type="button" class="btn" data-ir="${tipo}s">Cancelar</button>
+        <button type="submit" class="btn prim" id="salvar">${id ? 'Salvar alterações' : 'Salvar'}</button>
+      </div>
+    </form>`;
+  app.querySelectorAll('main [data-ir]').forEach(b => b.onclick = e => { e.preventDefault(); ir(b.dataset.ir); });
+  const f = document.getElementById('f');
+  let imagem = a.imagem, alterado = false, dims = { largura: +a.largura || 0, altura: +a.altura || 0 };
+  f.addEventListener('input', () => { alterado = true; });
+  const caixa = document.getElementById('foto'), arq = document.getElementById('farq'), prev = document.getElementById('fprev'), txt = document.getElementById('ftxt'), dim = document.getElementById('fdim');
+  const mostrarDim = (w, h) => {
+    if (!w) { dim.textContent = ''; return; }
+    let t = `Imagem atual: ${w} × ${h} px.`;
+    if (tipo === 'banner' && Math.abs(w / h - 728 / 90) > 0.8) t += ' Atenção: formato diferente da faixa (1456 × 180), as bordas serão cortadas.';
+    dim.textContent = t; dim.style.color = t.includes('Atenção') ? 'var(--vermelho)' : '';
+  };
+  mostrarDim(+a.largura, +a.altura);
+  const enviar = async file => {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|gif|webp)$/.test(file.type)) return aviso('Envie a imagem em JPG, PNG, GIF ou WEBP.', true);
+    if (file.size > 8 * 1024 * 1024) return aviso('A imagem passou de 8 MB.', true);
+    txt.textContent = 'Enviando imagem...';
+    try {
+      const fd = new FormData(); fd.append('imagem', file, file.name);
+      const r = await api('midia', { metodo: 'POST', form: fd });
+      imagem = r.imagem; alterado = true; dims = { largura: r.largura, altura: r.altura }; mostrarDim(r.largura, r.altura);
+      prev.src = imagem; prev.classList.remove('oculto'); txt.textContent = 'Clique para trocar a imagem';
+    } catch (e) { aviso(e.message, true); txt.textContent = imagem ? 'Clique para trocar a imagem' : 'Clique ou arraste a imagem aqui (JPG, PNG, GIF ou WEBP, até 8 MB)'; }
+  };
+  caixa.onclick = () => arq.click();
+  caixa.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); arq.click(); } };
+  arq.onchange = () => enviar(arq.files[0]);
+  caixa.ondragover = e => { e.preventDefault(); caixa.classList.add('arrastando'); };
+  caixa.ondragleave = () => caixa.classList.remove('arrastando');
+  caixa.ondrop = e => { e.preventDefault(); caixa.classList.remove('arrastando'); enviar(e.dataTransfer.files[0]); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (!imagem) return aviso('Envie a imagem.', true);
+    const v = k => (document.getElementById(k) || {}).value || '';
+    const link = v('link').trim();
+    if (link && !/^https?:\/\//i.test(link)) return aviso('O link precisa começar com https://', true);
+    const b = document.getElementById('salvar'); b.disabled = true; b.textContent = 'Salvando...';
+    try {
+      const dados = { id: a.id, tipo, nome: v('nome'), imagem, link, nova_aba: document.getElementById('nova_aba').checked, ativo: document.getElementById('ativo').checked,
+        inicio: localParaIso(v('inicio')), fim: localParaIso(v('fim')), atraso: +v('atraso') || 0, frequencia: v('frequencia'), onde: v('onde'), largura: dims.largura, altura: dims.altura };
+      const r = await api('anuncio_salvar', { metodo: 'POST', dados });
+      alterado = false;
+      const [cls] = estado(r.item, new Date().toISOString());
+      aviso(cls === 'pub' ? (tipo === 'banner' ? 'Banner no ar.' : 'Pop-up no ar.') : 'Salvo. Não está aparecendo no site agora.');
+      ir(tipo + 's');
+    } catch (err) { aviso(err.message, true); b.disabled = false; b.textContent = id ? 'Salvar alterações' : 'Salvar'; }
+  };
+  const ex = document.getElementById('excluir');
+  if (ex) ex.onclick = async () => {
+    if (!confirm('Excluir de vez? Não dá para desfazer.')) return;
+    try { await api('anuncio_excluir', { metodo: 'POST', dados: { id: a.id } }); aviso('Excluído.'); ir(tipo + 's'); } catch (e) { aviso(e.message, true); }
+  };
+  window.onbeforeunload = () => alterado ? 'Há alterações não salvas.' : undefined;
+}
+
+// ── Números ──
+const nf = n => Number(n || 0).toLocaleString('pt-BR');
+const pct = (a, b) => b ? (a / b * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '%' : '–';
+const ddmm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+const dur = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
+let PERIODO = 7;
+
+function grafico(el, serie, rotulo) {
+  const W = Math.max(280, el.clientWidth), H = 220, pl = 44, pr = 8, pt = 12, pb = 26, w = W - pl - pr, h = H - pt - pb;
+  const max = Math.max(...serie.map(x => x.n), 0);
+  const passo = (() => { if (!max) return 1; const bruto = max / 4, mag = 10 ** Math.floor(Math.log10(bruto)); return Math.max(1, [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= bruto)); })();
+  const topo = passo * Math.max(1, Math.ceil(max / passo));
+  const n = serie.length, col = w / n, bw = Math.max(2, Math.min(28, col - 2));
+  const y = v => pt + h - (v / topo) * h;
+  let g = '';
+  for (let v = 0; v <= topo + 1e-9; v += passo) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#EEF0F3' : '#D5D9E0'}"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#98A2B3">${nf(v)}</text>`;
+  const cada = Math.ceil(n / Math.max(1, Math.floor(w / 56)));
+  serie.forEach((d, i) => {
+    const x = pl + i * col + (col - bw) / 2, yy = y(d.n), alt = pt + h - yy, r = Math.min(4, bw / 2, alt);
+    if (d.n > 0) g += `<path d="M${x},${pt + h} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${pt + h} Z" fill="#1B2A44"/>`;
+    if (i % cada === 0 || n <= 10) g += `<text x="${pl + i * col + col / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#98A2B3">${ddmm(d.dia)}</text>`;
+    g += `<rect data-i="${i}" x="${pl + i * col}" y="${pt}" width="${col}" height="${h}" fill="transparent"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="${esc(rotulo)} por dia">${g}</svg><div class="dica"></div>`;
+  const dica = el.querySelector('.dica');
+  el.querySelector('svg').addEventListener('mousemove', e => {
+    const i = e.target.dataset && e.target.dataset.i; if (i == null) { dica.style.opacity = 0; return; }
+    const d = serie[i]; dica.innerHTML = `<b>${ddmm(d.dia)}</b> · ${nf(d.n)} ${esc(rotulo.toLowerCase())}`;
+    dica.style.left = (pl + i * col + col / 2) + 'px'; dica.style.top = y(d.n) + 'px'; dica.style.opacity = 1;
+  });
+  el.querySelector('svg').addEventListener('mouseleave', () => { dica.style.opacity = 0; });
+}
+
+async function telaNumeros() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Números</h1><p>Contador do próprio site (sem cookie, conta todo leitor), somando Gazeta e aaah!. Começou a contar quando o painel entrou no ar.</p></div>
+      <div class="seg" id="seg">${[[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias']].map(([d, t]) => `<button data-d="${d}" class="${d === PERIODO ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div id="num"><div class="vazio">Carregando...</div></div>
+  </main>`;
+  ligarTopo();
+  document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { PERIODO = +b.dataset.d; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); carregar(); });
+  let dados = null;
+  const desenhar = () => { const el = document.getElementById('graf'); if (el && dados) grafico(el, dados.serie, 'Páginas vistas'); };
+  window.onresize = () => { clearTimeout(window.__rz); window.__rz = setTimeout(desenhar, 150); };
+  const carregar = async () => {
+    const el = document.getElementById('num'); if (!el) return;
+    try { dados = await api('numeros', { params: { dias: PERIODO } }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+    const r = dados, T = r.totais;
+    const kpi = (rot, v, sub) => `<div class="kpi"><div class="r">${rot}</div><div class="v">${v}</div><div class="s">${sub || '&nbsp;'}</div></div>`;
+    const tabela = (cab, linhas, vazio) => `<div class="rolar"><table class="tab"><thead><tr>${cab}</tr></thead><tbody>${linhas || `<tr><td class="sem" colspan="9">${vazio}</td></tr>`}</tbody></table></div>`;
+    const bannersL = r.banners.map(b => `<tr><td class="nome" title="${esc(b.nome)}">${esc(b.nome)}${b.ativo ? '' : ' <span class="selo ras">Desligado</span>'}</td><td class="n">${nf(b.vistos)}</td><td class="n">${nf(b.cliques)}</td><td class="n">${pct(b.cliques, b.vistos)}</td></tr>`).join('');
+    const popL = r.popups.map(b => `<tr><td class="nome" title="${esc(b.nome)}">${esc(b.nome)}</td><td class="n">${nf(b.vistos)}</td><td class="n">${nf(b.cliques)}</td><td class="n">${nf(b.fechados)}</td><td class="n">${pct(b.cliques, b.vistos)}</td></tr>`).join('');
+    const matL = r.materias.map(m => `<tr><td class="nome" title="${esc(m.titulo)}">${m.existe ? `<a href="/noticia/${esc(m.slug)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(m.titulo)}</a>` : esc(m.titulo)}</td><td class="n">${nf(m.n)}</td></tr>`).join('');
+    const botL = r.botoes.map(b => `<tr><td class="nome" title="${esc(b.nome)}">${esc(b.nome)}</td><td class="n">${nf(b.n)}</td></tr>`).join('');
+    const periodoTxt = r.dias === 1 ? 'hoje' : `${ddmm(r.inicio)} a ${ddmm(r.fim)}`;
+    el.innerHTML = `
+      <div class="kpis">
+        ${kpi('Páginas vistas', nf(T.pagina), `${nf(r.home)} na página inicial`)}
+        ${kpi('Banners exibidos', nf(T.banner_view), periodoTxt)}
+        ${kpi('Cliques em banners', nf(T.banner_click), 'taxa de clique ' + pct(T.banner_click, T.banner_view))}
+        ${kpi('Pop-up exibido', nf(T.popup_view), `${nf(T.popup_click)} cliques · ${nf(T.popup_close)} fechados`)}
+        ${kpi('Cliques em botões', nf(T.clique), 'menu, busca e rodapé')}
+      </div>
+      <div class="bloco"><div class="bloco-cab"><div><h2>Páginas vistas por dia</h2><p>${periodoTxt}</p></div></div>
+        <div class="bloco-corpo"><div class="graf" id="graf"></div>
+        <details style="margin-top:8px"><summary class="ajuda" style="cursor:pointer">Ver em tabela</summary>
+          ${tabela('<th>Dia</th><th class="n">Páginas vistas</th>', r.serie.slice().reverse().map(d => `<tr><td>${ddmm(d.dia)}</td><td class="n">${nf(d.n)}</td></tr>`).join(''), '')}</details></div></div>
+      <div class="duas">
+        <div class="bloco"><div class="bloco-cab"><div><h2>Banners</h2><p>Exibido = apareceu na tela do leitor</p></div><button class="btn" id="csv">Baixar planilha</button></div>
+          ${tabela('<th>Anunciante</th><th class="n">Exibições</th><th class="n">Cliques</th><th class="n">Taxa</th>', bannersL, 'Sem banners no período.')}</div>
+        <div class="bloco"><div class="bloco-cab"><div><h2>Pop-ups</h2><p>Fechados = leitor clicou no X ou fora</p></div></div>
+          ${tabela('<th>Pop-up</th><th class="n">Exibido</th><th class="n">Cliques</th><th class="n">Fechados</th><th class="n">Taxa</th>', popL, 'Sem pop-up no período.')}</div>
+      </div>
+      <div class="duas">
+        <div class="bloco"><div class="bloco-cab"><div><h2>Matérias mais lidas</h2><p>Contador do site</p></div></div>
+          ${tabela('<th>Matéria</th><th class="n">Vistas</th>', matL, 'Ainda sem leituras contadas.')}</div>
+        <div class="bloco"><div class="bloco-cab"><div><h2>Botões mais clicados</h2><p>Topo = menu e cabeçalho · Rodapé = fim da página</p></div></div>
+          ${tabela('<th>Botão</th><th class="n">Cliques</th>', botL, 'Ainda sem cliques contados.')}</div>
+      </div>
+`;
+    desenhar();
+    document.getElementById('csv').onclick = () => {
+      const l = [['Anunciante', 'Exibições', 'Cliques', 'Taxa de clique'], ...r.banners.map(b => [b.nome, b.vistos, b.cliques, pct(b.cliques, b.vistos)])];
+      const txt = '\ufeff' + l.map(x => x.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+      a.download = `banners-gazeta-${r.inicio}-a-${r.fim}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+  };
+  carregar();
+}
+
+// ── Trocar senha ──
+function telaSenha() {
+  app.innerHTML = topo() + `<main><form class="card" id="f" style="max-width:420px">
+    <h1 style="font-size:22px;margin-bottom:16px">Trocar senha</h1>
+    <div class="campo"><label for="a">Senha atual</label><input type="password" id="a" autocomplete="current-password"></div>
+    <div class="campo"><label for="n">Nova senha</label><input type="password" id="n" autocomplete="new-password" minlength="10"><div class="ajuda">Pelo menos 10 caracteres.</div></div>
+    <div class="linha"><button class="btn prim">Salvar nova senha</button><button type="button" class="btn" data-ir="lista">Cancelar</button></div>
+  </form></main>`;
+  ligarTopo();
+  app.querySelectorAll('main [data-ir]').forEach(a => a.onclick = e => { e.preventDefault(); ir(a.dataset.ir); });
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    try { await api('senha', { metodo: 'POST', dados: { atual: document.getElementById('a').value, nova: document.getElementById('n').value } }); aviso('Senha trocada.'); ir('lista'); }
+    catch (err) { aviso(err.message, true); }
+  };
+}
+
+// ── Criar arte para o Instagram no estilo dos posts de notícia (foto, selo, título condensado, logo oficial) ──
+const ARTE = { logo: null, VERM: '#D8070C', FOTO_H: 1120,
+  W: 1080, H: 1350 };
+const circ = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+// ícones do selo (caixa 24×24). 'cheio' = preenchido; os demais são traço
+const ICONES = {
+  local: { nome: 'Local', cheio: true, d: 'M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z' },
+  politica: { nome: 'Política', d: 'M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z' },
+  saude: { nome: 'Saúde', d: 'M12 5v14M5 12h14', larg: 3.4 },
+  educacao: { nome: 'Educação', d: 'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 3 9 3 12 0v-5M22 10v6' },
+  seguranca: { nome: 'Segurança', d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+  esporte: { nome: 'Esporte', d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z' },
+  economia: { nome: 'Economia', d: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+  mobilidade: { nome: 'Mobilidade', d: 'M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M9 18h5' + circ(7, 18, 2) + circ(16, 18, 2) },
+  cultura: { nome: 'Cultura', d: 'M9 18V5l12-2v13' + circ(6, 18, 3) + circ(18, 16, 3) },
+  tecnologia: { nome: 'Tecnologia', d: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6v6H9zM15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2' },
+  mundo: { nome: 'Brasil e mundo', d: circ(12, 12, 10) + 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20' },
+  alerta: { nome: 'Urgente', d: 'M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3zM12 9v4M12 17h.01' },
+  aviso: { nome: 'Comunicado', d: 'M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6' },
+};
+Object.values(ICONES).forEach(i => { i.p = new Path2D(i.d); });
+const ICONE_DA_EDITORIA = { 'Cidade': 'local', 'Política': 'politica', 'Saúde': 'saude', 'Educação': 'educacao', 'Segurança': 'seguranca', 'Esporte': 'esporte', 'Economia': 'economia',
+  'Mobilidade': 'mobilidade', 'Cultura': 'cultura', 'Tecnologia': 'tecnologia', 'Brasil': 'mundo', 'Mundo': 'mundo' };
+const iconeSugerido = t => ICONE_DA_EDITORIA[Object.keys(ICONE_DA_EDITORIA).find(k => k.toLowerCase() === String(t || '').trim().toLowerCase())] || 'local';
+const svgIcone = i => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${i.d}" ${i.cheio ? 'fill="currentColor" fill-rule="evenodd"' : `fill="none" stroke="currentColor" stroke-width="${i.larg || 2.2}" stroke-linecap="round" stroke-linejoin="round"`}/></svg>`;
+const FONTE = { open: '"Open Sans", Arial, sans-serif', bebas: '"Bebas Neue", "Arial Narrow", Impact, sans-serif' };
+const carregarImg = (src, cors) => new Promise((ok, erro) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => erro(new Error('Não consegui abrir essa imagem.')); i.src = src; });
+async function prepararArte() {
+  if (!ARTE.logo) ARTE.logo = await carregarImg('/assets/gazeta/logo-white.png');
+  try { await Promise.all([document.fonts.load('700 52px "Open Sans"'), document.fonts.load('800 44px "Open Sans"'), document.fonts.load('italic 700 44px "Open Sans"'), document.fonts.load('100px "Bebas Neue"', 'ÁÉÍÓÚÃÕÇ')]); } catch (e) {}
+}
+function quebrarLinhas(ctx, texto, max) {
+  const out = []; let atual = '';
+  for (const p of texto.split(/\s+/).filter(Boolean)) {
+    const t = atual ? atual + ' ' + p : p;
+    if (ctx.measureText(t).width <= max || !atual) atual = t; else { out.push(atual); atual = p; }
+  }
+  if (atual) out.push(atual);
+  return out;
+}
+// acha o maior tamanho de fonte (de 'de' até 'ate') em que o texto cabe em 'maxL' linhas
+function ajustarTexto(ctx, texto, peso, de, ate, largura, maxL, fam = FONTE.open) {
+  for (let t = de; t >= ate; t -= 2) {
+    ctx.font = `${peso} ${t}px ${fam}`;
+    const ls = quebrarLinhas(ctx, texto, largura);
+    if (ls.length <= maxL && ls.every(l => ctx.measureText(l).width <= largura)) return { t, ls, cabe: true };
+  }
+  ctx.font = `${peso} ${ate}px ${fam}`;
+  const ls = quebrarLinhas(ctx, texto, largura).slice(0, maxL);
+  return { t: ate, ls, cabe: false };
+}
+function desenharArte(ctx, e) {
+  const W = ARTE.W, H = ARTE.H, HF = ARTE.FOTO_H;           // a foto ocupa só a parte de cima
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (e.img) {
+    const s = Math.max(W / e.img.naturalWidth, HF / e.img.naturalHeight) * e.zoom;
+    const dw = e.img.naturalWidth * s, dh = e.img.naturalHeight * s, mx = (dw - W) / 2, my = (dh - HF) / 2;
+    e.ox = Math.max(-mx, Math.min(mx, e.ox)); e.oy = Math.max(-my, Math.min(my, e.oy));
+    ctx.drawImage(e.img, (W - dw) / 2 + e.ox, (HF - dh) / 2 + e.oy, dw, dh);
+  }
+  return desenharInsta(ctx, e, W, H);
+}
+// Instagram (feed 4:5): foto em cima escurecendo para o preto, selo vermelho, título condensado em caixa alta e logo oficial embaixo
+function desenharInsta(ctx, e, W, H) {
+  const tit = e.titulo.trim().toLocaleUpperCase('pt-BR'), selo = (e.selo || '').trim().toLocaleUpperCase('pt-BR');
+  let cabe = true;
+  const lw = 250, lh = ARTE.logo ? Math.round(lw * ARTE.logo.naturalHeight / ARTE.logo.naturalWidth) : 0;
+  const yLogo = H - 62 - lh;
+  const rT = tit ? ajustarTexto(ctx, tit, 400, 124, 60, 960, 3, FONTE.bebas) : null; // no máximo 3 linhas
+  if (rT) cabe = rT.cabe;
+  const lhT = rT ? Math.round(rT.t * 0.98) : 0, hT = rT ? rT.ls.length * lhT : 0;
+  const yT = yLogo - 74 - hT, hS = 80, yS = yT - 40 - hS;
+  // degradê da foto para o preto: começa acima do selo e fecha no meio da primeira linha do título
+  const g0 = Math.max(0, (selo ? yS : yT) - 330), g1 = Math.min(ARTE.FOTO_H, yT + Math.round(lhT * 0.6));
+  const g = ctx.createLinearGradient(0, g0, 0, g1);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.45, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+  ctx.fillStyle = g; ctx.fillRect(0, g0, W, g1 - g0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, g1, W, H - g1);
+  // selo (editoria ou cidade): faixa vermelha com o pino num círculo branco
+  if (selo) {
+    ctx.font = `italic 700 46px ${FONTE.open}`;
+    const temIc = e.icone !== 'nenhum' && (e.icone !== 'proprio' || e.iconeImg);
+    const tw = Math.min(ctx.measureText(selo).width, 640), cy = yS + hS / 2;
+    const pw = temIc ? tw + 132 : tw + 84, x0 = Math.round((W - pw) / 2) + (temIc ? 24 : 0);
+    const cs = corSelo(e.selo); ctx.fillStyle = cs.fundo; ctx.fillRect(x0, yS, pw, hS);
+    if (temIc) {
+      ctx.beginPath(); ctx.arc(x0, cy, 50, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      if (e.icone === 'proprio') {
+        const im = e.iconeImg, k = Math.min(64 / im.naturalWidth, 64 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+        ctx.save(); ctx.beginPath(); ctx.arc(x0, cy, 46, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(im, x0 - w / 2, cy - h / 2, w, h); ctx.restore();
+      } else {
+        const ico = ICONES[e.icone] || ICONES.local;
+        ctx.save(); ctx.translate(x0 - 31, cy - (ico.cheio ? 33 : 31)); ctx.scale(2.6, 2.6);
+        if (ico.cheio) { ctx.fillStyle = cs.fundo; ctx.fill(ico.p, 'evenodd'); }
+        else { ctx.strokeStyle = cs.fundo; ctx.lineWidth = ico.larg || 2.3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(ico.p); }
+        ctx.restore();
+      }
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = cs.texto;
+    ctx.fillText(selo, temIc ? x0 + 50 + (pw - 50) / 2 : x0 + pw / 2, cy + 2, 640);
+  }
+  if (rT) {
+    ctx.font = `400 ${rT.t}px ${FONTE.bebas}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    rT.ls.forEach((l, i) => ctx.fillText(l, W / 2, yT + i * lhT + lhT / 2 + Math.round(rT.t * 0.04), 1000));
+  }
+  ctx.textAlign = 'left';
+  if (ARTE.logo) ctx.drawImage(ARTE.logo, Math.round((W - lw) / 2), yLogo, lw, lh);
+  return cabe;
+}
+const nomeArquivo = t => 'arte-gazeta-' + (String(t || 'noticia').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'noticia') + '.jpg';
+const urlFoto = img => !img ? '' : String(img);
+// selo da arte: cor da editoria quando o texto é uma editoria; senão vermelho
+const corSelo = t => { const x = String(t || '').trim().toLowerCase(); const ed = EDITORIAS.find(e => e.nome.toLowerCase() === x || e.slug === x);
+  return ed ? { fundo: ed.cor, texto: ed.texto || '#fff' } : { fundo: ARTE.VERM, texto: '#fff' }; };
+const nomeEd = s => (EDITORIAS.find(x => x.slug === s) || {}).nome || s || '';
+const nomeCid = s => (CIDADES.find(x => x.slug === s) || {}).nome || s || '';
+
+// monta o gerador dentro de 'el'. op: { titulo, apoio, cidade, editoria, postId, imagem }
+async function montarGerador(el, op) {
+  const selos = [...new Set([...(EDITORIAS || []), ...(CIDADES || [])].map(c => c.nome))].map(c => `<option value="${esc(c)}">`).join('');
+  el.innerHTML = `
+    <div class="arte-grid">
+      <div class="arte-esq">
+        <div class="arte-tela vazia" id="aTela"><canvas width="1080" height="1350" id="aCv" aria-label="Prévia da arte"></canvas>
+          <div class="arte-vazio" id="aVazio">Clique ou arraste a foto aqui<small>JPG, PNG ou WEBP. Degradê, selo e logo entram sozinhos.</small></div></div>
+        <input type="file" id="aArq" accept="image/jpeg,image/png,image/webp" class="oculto">
+        <div class="arte-ctl">
+          <button type="button" class="btn" id="aFoto">${ic('arte')}Escolher foto</button>
+          <label for="aZoom">Zoom <input type="range" id="aZoom" min="100" max="300" value="100"></label>
+        </div>
+        <div class="ajuda" id="aDica" style="margin-top:-8px">Arraste sobre a prévia para enquadrar a foto.</div>
+      </div>
+      <div class="arte-dir">
+        <div class="campo"><label for="aBusca">Vincular a uma matéria publicada</label>
+          <div class="arte-busca"><input type="search" id="aBusca" autocomplete="off" placeholder="Busque pelo título (opcional)">
+            <div class="arte-res oculto" id="aRes" role="listbox"></div></div>
+          <div id="aVinc"></div></div>
+        <div class="campo"><label for="aTit">Título *</label>
+          <textarea id="aTit" maxlength="120" style="min-height:72px" placeholder="Ex.: Prefeitura abre inscrições para cursos gratuitos">${esc(op.titulo || '')}</textarea></div>
+        <div class="campo"><label for="aSelo">Selo</label>
+          <input type="text" id="aSelo" maxlength="22" list="aSelos" value="${esc(op.editoria || op.cidade || '')}" placeholder="Editoria ou cidade. Vazio = sem selo"><datalist id="aSelos">${selos}</datalist>
+          <div class="ico-sel" id="aIco" style="margin-top:10px">${Object.entries(ICONES).map(([k, i]) => `<button type="button" data-ic="${k}" title="${esc(i.nome)}" aria-label="Ícone ${esc(i.nome)}">${svgIcone(i)}</button>`).join('')}<button type="button" data-ic="nenhum" class="nenhum" title="Sem ícone" aria-label="Sem ícone">${svgIcone({ d: circ(12, 12, 9) + 'M5.6 5.6l12.8 12.8' })}</button></div>
+          <div class="ico-ext">
+            <button type="button" data-ic="proprio" class="lnk">Enviar ícone próprio</button></div>
+          <input type="file" id="aIcoArq" accept="image/png,image/svg+xml,image/webp,image/jpeg" class="oculto"></div>
+        <div class="arte-acoes">
+          <button type="button" class="btn prim" id="aBaixar">${ic('baixar')}Baixar arte</button>
+        </div>
+        <div class="ajuda" id="aAviso" style="color:var(--vermelho);margin:0"></div>
+        <div class="arte-leg">
+          <div class="linha" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0">Legenda do post</h3>
+            <div class="linha" style="gap:8px">
+              <button type="button" class="btn" id="aGerLeg">Gerar legenda</button>
+              <button type="button" class="btn" id="aCopLeg" disabled>Copiar</button></div></div>
+          <div class="ajuda" id="aLegInfo" style="margin:6px 0 0">Escrita por IA gratuita a partir do título${op.postId ? ' e da matéria vinculada' : ' (e da matéria, se você vincular uma)'}. Revise antes de postar.</div>
+          <textarea id="aLeg" placeholder="A legenda aparece aqui. Dá para editar antes de copiar."></textarea>
+        </div>
+      </div>
+    </div>`;
+  const $ = id => el.querySelector('#' + id);
+  const cv = $('aCv'), ctx = cv.getContext('2d'), tela = $('aTela'), arq = $('aArq'), zoom = $('aZoom');
+  const e = { img: null, zoom: 1, ox: 0, oy: 0, titulo: $('aTit').value, apoio: op.apoio || '', cidade: op.cidade || '', selo: $('aSelo').value, icone: iconeSugerido(op.editoria || ''), iconeManual: false, iconeImg: null,
+    postId: op.postId || 0, editoria: op.editoria || '' };
+  try { await prepararArte(); } catch (err) { aviso('Não consegui carregar o logo da Gazeta. Recarregue a página.', true); return; }
+  const pintar = () => {
+    const cabe = desenharArte(ctx, e);
+    $('aAviso').textContent = cabe ? '' : 'O título ficou longo demais: encurte um pouco.';
+  };
+  cv.width = ARTE.W; cv.height = ARTE.H; tela.style.aspectRatio = ARTE.W + ' / ' + ARTE.H;
+  pintar();
+  const usarImg = img => { e.img = img; e.zoom = 1; e.ox = 0; e.oy = 0; zoom.value = 100; tela.classList.remove('vazia'); $('aVazio').classList.add('oculto'); pintar(); };
+  const abrirFoto = async file => {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return aviso('Envie a foto em JPG, PNG ou WEBP.', true);
+    try { usarImg(await carregarImg(URL.createObjectURL(file))); } catch (err) { aviso(err.message, true); }
+  };
+  $('aFoto').onclick = () => arq.click();
+  arq.onchange = () => { abrirFoto(arq.files[0]); arq.value = ''; };
+  tela.ondragover = ev => { ev.preventDefault(); };
+  tela.ondrop = ev => { ev.preventDefault(); abrirFoto(ev.dataTransfer.files[0]); };
+  let arr = null;
+  tela.onpointerdown = ev => {
+    if (!e.img) { arq.click(); return; }
+    arr = { x: ev.clientX, y: ev.clientY, ox: e.ox, oy: e.oy, k: ARTE.W / tela.clientWidth };
+    tela.setPointerCapture(ev.pointerId); tela.classList.add('arrastando');
+  };
+  tela.onpointermove = ev => { if (!arr) return; e.ox = arr.ox + (ev.clientX - arr.x) * arr.k; e.oy = arr.oy + (ev.clientY - arr.y) * arr.k; pintar(); };
+  tela.onpointerup = tela.onpointercancel = () => { arr = null; tela.classList.remove('arrastando'); };
+  zoom.oninput = () => { e.zoom = zoom.value / 100; pintar(); };
+  $('aTit').oninput = () => { e.titulo = $('aTit').value; pintar(); };
+  const marcarIcone = () => el.querySelectorAll('#aIco button, .ico-ext button').forEach(b => b.classList.toggle('on', b.dataset.ic === e.icone));
+  $('aSelo').oninput = () => { e.selo = $('aSelo').value; if (!e.iconeManual) { e.icone = iconeSugerido(e.selo); marcarIcone(); } pintar(); };
+  el.querySelectorAll('#aIco button, .ico-ext button').forEach(b => b.onclick = () => {
+    if (b.dataset.ic === 'proprio') return $('aIcoArq').click();
+    e.icone = b.dataset.ic; e.iconeManual = true; marcarIcone(); pintar();
+  });
+  $('aIcoArq').onchange = async () => {
+    const f = $('aIcoArq').files[0]; $('aIcoArq').value = '';
+    if (!f) return;
+    if (!/^image\/(png|svg\+xml|webp|jpeg)$/.test(f.type)) return aviso('Envie o ícone em PNG, SVG, WEBP ou JPG.', true);
+    try { e.iconeImg = await carregarImg(URL.createObjectURL(f)); e.icone = 'proprio'; e.iconeManual = true; marcarIcone(); pintar(); }
+    catch (err) { aviso(err.message, true); }
+  };
+  marcarIcone();
+
+  // ── vínculo com matéria publicada ──
+  const mostrarVinculo = p => {
+    $('aVinc').innerHTML = p ? `<div class="arte-vinc">Vinculada a <b>${esc(p.titulo)}</b>
+      ${p.slug ? `<a href="/noticia/${esc(p.slug)}" target="_blank" rel="noopener">ver no site</a>` : ''}
+      <button type="button" class="btn" id="aDesv" style="height:28px;padding:0 10px;margin-left:auto">Desvincular</button></div>` : '';
+    if (p) $('aDesv').onclick = () => { e.postId = 0; e.editoria = ''; mostrarVinculo(null); };
+  };
+  const vincular = async id => {
+    $('aRes').classList.add('oculto'); $('aBusca').value = '';
+    let p;
+    try { p = (await api('obter', { params: { id } })).post; } catch (err) { return aviso(err.message, true); }
+    e.postId = p.id; e.editoria = nomeEd(p.editoria);
+    $('aTit').value = e.titulo = p.titulo || '';
+    e.apoio = p.linha_fina || ''; e.cidade = nomeCid(p.cidade);
+    $('aSelo').value = e.selo = nomeEd(p.editoria) || nomeCid(p.cidade);
+    if (!e.iconeManual) { e.icone = iconeSugerido(nomeEd(p.editoria)); marcarIcone(); }
+    mostrarVinculo(p);
+    pintar();
+    if (p.imagem) {
+      try { usarImg(await carregarImg(urlFoto(p.imagem), /^https?:/.test(p.imagem))); }
+      catch (err) { aviso('Matéria vinculada. A foto dela não pôde ser usada aqui: escolha uma foto.', true); }
+    } else aviso('Matéria vinculada. Ela não tem foto: escolha uma.');
+  };
+  if (op.postId) mostrarVinculo({ id: op.postId, titulo: op.titulo || 'matéria' });
+  if (op.imagem) carregarImg(urlFoto(op.imagem), /^https?:/.test(op.imagem)).then(usarImg).catch(() => {});
+  let tempo = null, busca = 0;
+  $('aBusca').oninput = () => {
+    clearTimeout(tempo);
+    const q = $('aBusca').value.trim();
+    if (q.length < 2) { $('aRes').classList.add('oculto'); return; }
+    tempo = setTimeout(async () => {
+      const n = ++busca;
+      let ps = [];
+      try { ps = (await api('listar', { params: { busca: q, status: 'publicado' } })).posts.slice(0, 8); } catch (err) { return aviso(err.message, true); }
+      if (n !== busca) return;
+      $('aRes').innerHTML = ps.length ? ps.map(p => `<button type="button" data-id="${esc(p.id)}">
+          <img src="${esc(p.capa || '/capa-padrao.svg')}" alt="" loading="lazy">
+          <span><b>${esc(p.titulo)}</b><small>${esc(p.cidade_nome || '')} · ${fmtData(p.publicado_em)}</small></span></button>`).join('')
+        : '<div class="ajuda" style="padding:12px;margin:0">Nenhuma matéria publicada com esse título.</div>';
+      $('aRes').classList.remove('oculto');
+      $('aRes').querySelectorAll('button').forEach(b => b.onclick = () => vincular(b.dataset.id));
+    }, 280);
+  };
+  $('aBusca').onkeydown = ev => { if (ev.key === 'Escape') $('aRes').classList.add('oculto'); };
+  document.addEventListener('click', function fora(ev) {
+    if (!el.isConnected) return document.removeEventListener('click', fora);
+    if (!ev.target.closest('.arte-busca')) $('aRes').classList.add('oculto');
+  });
+
+  // ── legenda ──
+  $('aGerLeg').onclick = async () => {
+    if (!e.titulo.trim() && !e.postId) return aviso('Escreva o título ou vincule uma matéria.', true);
+    const bt = $('aGerLeg'); bt.disabled = true; bt.textContent = 'Gerando...'; $('aLegInfo').textContent = '';
+    try {
+      const r = await api('legenda', { metodo: 'POST', dados: { id: e.postId, titulo: e.titulo, apoio: e.apoio, cidade: e.cidade || e.selo, editoria: e.editoria } });
+      $('aLeg').value = r.texto; $('aCopLeg').disabled = false;
+      $('aLegInfo').textContent = r.origem === 'ia' ? 'Escrita por IA a partir da matéria. Confira nomes, números e datas.' : 'As IAs gratuitas estão no limite agora: montei um texto simples com os dados da matéria. Dá para tentar de novo mais tarde.';
+    } catch (err) { aviso(err.message, true); }
+    bt.disabled = false; bt.textContent = 'Gerar legenda';
+  };
+  $('aLeg').oninput = () => { $('aCopLeg').disabled = !$('aLeg').value.trim(); };
+  $('aCopLeg').onclick = async () => {
+    try { await navigator.clipboard.writeText($('aLeg').value); }
+    catch (err) { $('aLeg').select(); document.execCommand('copy'); }
+    aviso('Legenda copiada.');
+  };
+
+  const pronto = () => {
+    if (!e.img) { aviso('Escolha a foto.', true); return false; }
+    if (!e.titulo.trim()) { aviso('Escreva o título.', true); return false; }
+    return true;
+  };
+  const gerar = () => new Promise((ok, erro) => { pintar(); try { cv.toBlob(ok, 'image/jpeg', 0.92); } catch (err) { erro(new Error('Essa foto veio de outro site e não pode ser exportada. Escolha a foto do computador.')); } });
+  $('aBaixar').onclick = async () => {
+    if (!pronto()) return;
+    let b; try { b = await gerar(); } catch (err) { return aviso(err.message, true); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = nomeArquivo(e.titulo).replace(/\.jpg$/, '-instagram.jpg'); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+
+}
+
+async function telaArtes() {
+  app.innerHTML = topo() + `<main>
+    <div class="cab"><div><h1>Criar arte</h1>
+      <p>Monta o post de notícia da Gazeta: vincule uma matéria publicada (ou escreva o título), escolha a foto e baixe pronto. A arte sai em 1080 × 1350 (feed do Instagram), com selo na cor da editoria, título e logo da Gazeta. Ao lado, o gerador escreve a legenda do post.</p></div></div>
+    <div class="card" id="ger"></div>
+  </main>`;
+  ligarTopo();
+  montarGerador(document.getElementById('ger'), {});
+}
+
+function abrirArteModal(op) {
+  const fundo = document.createElement('div');
+  fundo.className = 'modal-fundo';
+  fundo.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTit">
+    <div class="linha" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div><h2 id="mTit">Arte para o Instagram</h2><div class="ajuda" style="margin:0">Título e selo vieram da matéria. Ajuste à vontade: muda só a arte.</div></div>
+      <button type="button" class="btn" id="mFechar">Fechar</button></div>
+    <div id="mGer"></div></div>`;
+  document.body.appendChild(fundo);
+  document.body.style.overflow = 'hidden';
+  const fechar = () => { fundo.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tecla); };
+  const tecla = ev => { if (ev.key === 'Escape') fechar(); };
+  document.addEventListener('keydown', tecla);
+  fundo.querySelector('#mFechar').onclick = fechar;
+  fundo.onclick = ev => { if (ev.target === fundo) fechar(); };
+  montarGerador(fundo.querySelector('#mGer'), op);
+}
+
+async function iniciar() {
+  try {
+    const r = await api('eu');
+    CSRF = r.csrf; EU = r.usuario; EDITORIAS = r.editorias; CIDADES = r.cidades;
+    const h = location.hash, m = h.match(/^#editar-([\w-]+)$/), a = h.match(/^#(banner|popup)-(\d+|novo)$/);
+    if (m) ir('editar', m[1]); else if (h === '#nova') ir('nova');
+    else if (a) ir(a[1], a[2] === 'novo' ? null : a[2]);
+    else if (['#banners', '#popups', '#plantao', '#numeros', '#artes'].includes(h)) ir(h.slice(1));
+    else ir('lista');
+  } catch (e) { telaLogin(); }
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

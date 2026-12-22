@@ -117,3 +117,86 @@ model MediaAsset {
 
   @@map("media_asset")
 }
+
+// ── Painel /admin (mesmo painel do JCA) ─────────────────────────────────────
+
+/// Quem entra no painel de publicação.
+model PainelUsuario {
+  id        Int            @id @default(autoincrement())
+  usuario   String         @unique @db.VarChar(64)
+  nome      String         @db.VarChar(120)
+  senhaHash String         @map("senha_hash") @db.VarChar(255)
+  ativo     Boolean        @default(true)
+  criadoEm  DateTime       @default(now()) @map("criado_em")
+  sessoes   PainelSessao[]
+
+  @@map("painel_usuario")
+}
+
+/// Sessão do painel: o cookie guarda um token aleatório; aqui fica só o hash dele.
+model PainelSessao {
+  id        String        @id @db.VarChar(64)
+  usuarioId Int           @map("usuario_id")
+  usuario   PainelUsuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  csrf      String        @db.VarChar(64)
+  expiraEm  DateTime      @map("expira_em")
+  criadoEm  DateTime      @default(now()) @map("criado_em")
+
+  @@index([usuarioId])
+  @@map("painel_sessao")
+}
+
+/// Tentativas de login erradas (trava por IP).
+model PainelLoginFalha {
+  id Int      @id @default(autoincrement())
+  ip String   @db.VarChar(64)
+  em DateTime @default(now())
+
+  @@index([ip, em])
+  @@map("painel_login_falha")
+}
+
+/// Banners (slide do topo e fim da matéria) e pop-ups.
+model Anuncio {
+  id           Int       @id @default(autoincrement())
+  tipo         String    @db.VarChar(10) // banner | popup
+  nome         String    @default("") @db.VarChar(80)
+  imagem       String    @db.VarChar(512)
+  largura      Int       @default(0)
+  altura       Int       @default(0)
+  link         String    @default("") @db.VarChar(500)
+  novaAba      Boolean   @default(true) @map("nova_aba")
+  ativo        Boolean   @default(true)
+  inicio       DateTime?
+  fim          DateTime?
+  ordem        Int       @default(0)
+  atraso       Int       @default(5)
+  frequencia   String    @default("dia") @db.VarChar(10) // dia | visita | sempre | uma_vez
+  onde         String    @default("todas") @db.VarChar(10) // todas | inicio | materias
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([tipo, ativo])
+  @@map("anuncio")
+}
+
+/// Configurações do painel (plantão, tempo do slide, IA da legenda...).
+model Config {
+  chave        String   @id @db.VarChar(64)
+  valor        Json
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  @@map("config")
+}
+
+/// Contador próprio do site (sem cookie): um total por dia, tipo e alvo.
+model EventoDia {
+  dia  DateTime @db.Date
+  tipo String   @db.VarChar(20)
+  alvo String   @db.VarChar(191)
+  n    Int      @default(0)
+
+  @@id([dia, tipo, alvo])
+  @@index([tipo, dia])
+  @@map("evento_dia")
+}

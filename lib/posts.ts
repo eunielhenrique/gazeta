@@ -3,7 +3,8 @@ import { toPostDTO } from './serialize';
 import type { PostDTO, HomeResponse, HeroSlide } from './types';
 import type { Prisma } from '@prisma/client';
 
-const PUBLISHED = { status: 'published' as const };
+/** No ar = publicada e com data já chegada (matéria agendada pelo painel só aparece na hora marcada). */
+const noAr = () => ({ status: 'published' as const, publishedAt: { lte: new Date() } });
 
 /** Quantas matérias recentes alimentam o carrossel de destaque (5 slides de 3). */
 const SLIDE_POOL_SIZE = 15;
@@ -16,7 +17,7 @@ const SLIDE_POOL_SIZE = 15;
  */
 export async function getHome(): Promise<HomeResponse> {
   const published = await prisma.post.findMany({
-    where: PUBLISHED,
+    where: noAr(),
     orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
   });
   if (published.length === 0) return { slides: [], latest: [] };
@@ -54,7 +55,7 @@ export async function listPosts(params: ListParams): Promise<{
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(48, Math.max(1, params.limit ?? 12));
 
-  const where: Prisma.PostWhereInput = { ...PUBLISHED };
+  const where: Prisma.PostWhereInput = { ...noAr() };
   if (params.editoria && params.editoria !== 'tudo') where.editoriaSlug = params.editoria;
   if (params.regiao) where.regiaoSlug = params.regiao;
   if (params.q) {
@@ -82,10 +83,10 @@ export async function listPosts(params: ListParams): Promise<{
 export async function getPostBySlug(
   slug: string,
 ): Promise<{ post: PostDTO; related: PostDTO[] } | null> {
-  const post = await prisma.post.findFirst({ where: { slug, ...PUBLISHED } });
+  const post = await prisma.post.findFirst({ where: { slug, ...noAr() } });
   if (!post) return null;
   const related = await prisma.post.findMany({
-    where: { editoriaSlug: post.editoriaSlug, ...PUBLISHED, NOT: { id: post.id } },
+    where: { editoriaSlug: post.editoriaSlug, ...noAr(), NOT: { id: post.id } },
     orderBy: [{ publishedAt: 'desc' }],
     take: 3,
   });
@@ -96,7 +97,7 @@ export async function getPostBySlug(
 export async function countsByEditoria(): Promise<Record<string, number>> {
   const grouped = await prisma.post.groupBy({
     by: ['editoriaSlug'],
-    where: PUBLISHED,
+    where: noAr(),
     _count: { _all: true },
   });
   return Object.fromEntries(grouped.map((g) => [g.editoriaSlug, g._count._all]));

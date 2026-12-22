@@ -6,6 +6,8 @@ import { getPostBySlug } from '@/lib/posts';
 import { regiaoNome } from '@/lib/taxonomy';
 import { bodyParagraphs } from '@/lib/format';
 import { getBrand } from '@/lib/brand';
+import { publicidadeSite } from '@/lib/publicidade';
+import { BannerSlide } from '@/components/Publicidade';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const data = await getPostBySlug(slug);
+  const [data, pub] = await Promise.all([getPostBySlug(slug), publicidadeSite()]);
   if (!data) notFound();
   const { post, related } = data;
 
@@ -62,6 +64,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <span style={{ fontSize: 14, color: 'var(--mute)', marginRight: 4 }}>Fonte:</span>
           <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--body)' }}>{post.source || `SECOM · Prefeitura de ${sourceCity}`}</span>
         </div>
+        {pub.banner.itens.length > 0 && (
+          <div style={{ marginTop: 32 }}>
+            <BannerSlide banner={{ ...pub.banner, tamanho: 'grande' }} lugar="materia" />
+          </div>
+        )}
       </section>
 
       {related.length > 0 && (
