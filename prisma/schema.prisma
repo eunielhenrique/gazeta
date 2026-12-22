@@ -124,13 +124,46 @@ model MediaAsset {
 model PainelUsuario {
   id        Int            @id @default(autoincrement())
   usuario   String         @unique @db.VarChar(64)
+  email     String?        @unique @db.VarChar(191)
   nome      String         @db.VarChar(120)
   senhaHash String         @map("senha_hash") @db.VarChar(255)
   ativo     Boolean        @default(true)
   criadoEm  DateTime       @default(now()) @map("criado_em")
   sessoes   PainelSessao[]
+  codigos   PainelCodigo[]
+  aparelhos PainelAparelho[]
 
   @@map("painel_usuario")
+}
+
+/// Código de verificação do login (6 dígitos por e-mail) e link de "esqueci minha senha".
+/// No banco fica só o hash do desafio/link e do código.
+model PainelCodigo {
+  id         String        @id @db.VarChar(64)
+  usuarioId  Int           @map("usuario_id")
+  usuario    PainelUsuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tipo       String        @db.VarChar(10) // login | reset
+  codigoHash String?       @map("codigo_hash") @db.VarChar(64)
+  tentativas Int           @default(0)
+  enviadoEm  DateTime      @default(now()) @map("enviado_em")
+  expiraEm   DateTime      @map("expira_em")
+  usadoEm    DateTime?     @map("usado_em")
+
+  @@index([usuarioId, tipo])
+  @@map("painel_codigo")
+}
+
+/// Aparelho de confiança: pula o código por 30 dias.
+model PainelAparelho {
+  id        String        @id @db.VarChar(64)
+  usuarioId Int           @map("usuario_id")
+  usuario   PainelUsuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nome      String        @default("") @db.VarChar(191)
+  expiraEm  DateTime      @map("expira_em")
+  criadoEm  DateTime      @default(now()) @map("criado_em")
+
+  @@index([usuarioId])
+  @@map("painel_aparelho")
 }
 
 /// Sessão do painel: o cookie guarda um token aleatório; aqui fica só o hash dele.

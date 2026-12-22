@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ErroPainel, cookieSessao, entrar, exigirSessao, sair, sessaoAtual, trocarSenha } from '@/lib/painel/auth';
+import { ErroPainel, cookieSessao, entrar, entrarCodigo, esqueci, exigirSessao, mascarar, reenviarCodigo, redefinir, sair, sairDosOutros, sessaoAtual, trocarSenha, type ResultadoLogin } from '@/lib/painel/auth';
+import * as GA from '@/lib/painel/ga';
 import * as A from '@/lib/painel/acoes';
 
 export const dynamic = 'force-dynamic';
@@ -20,19 +21,29 @@ async function tratar(req: Request): Promise<NextResponse> {
   const q = (k: string) => url.searchParams.get(k) || '';
   const post = req.method === 'POST';
 
-  if (acao === 'entrar') {
+  // login: sem sessão ainda
+  const PUBLICAS = ['entrar', 'entrar_codigo', 'reenviar_codigo', 'esqueci', 'redefinir'];
+  if (PUBLICAS.includes(acao)) {
     if (!post) throw new ErroPainel('Método inválido.', 405);
     const d = await corpo(req);
-    const { token } = await entrar(req, String(d.usuario || ''), String(d.senha || ''));
-    return json({ ok: true }, 200, { 'Set-Cookie': cookieSessao(token) });
+    const s = (k: string) => String(d[k] ?? '');
+    let r: ResultadoLogin;
+    if (acao === 'entrar') r = await entrar(req, s('login') || s('usuario'), s('senha'));
+    else if (acao === 'entrar_codigo') r = await entrarCodigo(req, s('desafio'), s('codigo'), !!d.confiar);
+    else if (acao === 'reenviar_codigo') return json(await reenviarCodigo(s('desafio')));
+    else if (acao === 'esqueci') return json(await esqueci(req, s('email')));
+    else return json(await redefinir(req, s('token'), s('nova')));
+    const res = json(r.resposta);
+    for (const c of r.cookies) res.headers.append('Set-Cookie', c);
+    return res;
   }
   if (acao === 'eu') {
     const eu = await sessaoAtual(req);
     if (!eu) return json({ erro: 'Sem sessão.', sem_sessao: true }, 401);
-    return json({ usuario: { id: eu.id, usuario: eu.usuario, nome: eu.nome }, csrf: eu.csrf, ...A.taxonomiaPainel() });
+    return json({ usuario: { id: eu.id, usuario: eu.usuario, nome: eu.nome, email: eu.email ? mascarar(eu.email) : '' }, csrf: eu.csrf, ...A.taxonomiaPainel() });
   }
 
-  const GRAVA = ['sair', 'salvar', 'excluir', 'foto', 'midia', 'anuncio_salvar', 'anuncio_excluir', 'banners_ordem', 'banner_tempo', 'banner_tamanho', 'legenda', 'senha'];
+  const GRAVA = ['sair', 'sair_outros', 'ga_medicao', 'ga_escolher', 'ga_desconectar', 'salvar', 'excluir', 'foto', 'midia', 'anuncio_salvar', 'anuncio_excluir', 'banners_ordem', 'banner_tempo', 'banner_tamanho', 'legenda', 'senha'];
   if (GRAVA.includes(acao) && !post) throw new ErroPainel('Método inválido.', 405);
   const eu = await exigirSessao(req, post);
   switch (acao) {
@@ -54,6 +65,12 @@ async function tratar(req: Request): Promise<NextResponse> {
     case 'banner_tempo': return json(await A.bannerTempo((await corpo(req)).segundos));
     case 'banner_tamanho': return json(await A.bannerTamanho((await corpo(req)).tamanho));
     case 'numeros': return json(await A.numeros(Number(q('dias'))));
+    case 'ga_status': { const e = await GA.gaEstado(); return json({ ...e.cfg, robo: e.robo }); }
+    case 'ga_medicao': return json(await GA.gaSalvarMedicao((await corpo(req)).medicao));
+    case 'ga_propriedades': return json(await GA.gaPropriedades());
+    case 'ga_escolher': return json(await GA.gaEscolher((await corpo(req)).propriedade));
+    case 'ga_desconectar': return json(await GA.gaDesconectar());
+    case 'sair_outros': await sairDosOutros(eu); return json({ ok: true });
     case 'legenda': return json(await A.legenda(await corpo(req)));
     case 'senha': {
       const d = await corpo(req);

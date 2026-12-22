@@ -1,12 +1,19 @@
 import { Suspense } from 'react';
+import Script from 'next/script';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getBrand } from '@/lib/brand';
-import { publicidadeSite } from '@/lib/publicidade';
+import { configObter, publicidadeSite } from '@/lib/publicidade';
 import { Contador, PlantaoBar, Popup } from '@/components/Publicidade';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [brand, pub] = await Promise.all([getBrand(), publicidadeSite()]);
+  const [brand, pub, ga] = await Promise.all([
+    getBrand(),
+    publicidadeSite(),
+    configObter<{ medicao?: string }>('ga', {}).catch(() => ({ medicao: undefined })),
+  ]);
+  // Google Analytics: o código G-... é salvo no painel (Números > Conectar Google Analytics)
+  const medicao = ga.medicao && /^G-[A-Z0-9]{4,16}$/.test(ga.medicao) ? ga.medicao : '';
   return (
     <div style={{ minHeight: '100vh', background: 'var(--canvas)' }}>
       <Suspense fallback={<div style={{ height: 67, borderBottom: '1px solid var(--hairline)' }} />}>
@@ -19,6 +26,14 @@ export default async function PublicLayout({ children }: { children: React.React
       <Suspense fallback={null}>
         <Contador />
       </Suspense>
+      {medicao && (
+        <>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${medicao}`} strategy="afterInteractive" />
+          <Script id="ga4" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${medicao}');`}
+          </Script>
+        </>
+      )}
     </div>
   );
 }

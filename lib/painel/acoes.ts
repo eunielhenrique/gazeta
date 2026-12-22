@@ -9,6 +9,7 @@ import {
   PLANTAO_MAX, bannerConfig, configGravar, configObter, plantoesGravar, plantoesObter,
 } from '../publicidade';
 import { ErroPainel, type Eu } from './auth';
+import { gaNumeros } from './ga';
 
 /** Ações do painel /admin — espelho do api.php do JCA, sobre o banco da Gazeta. */
 
@@ -322,8 +323,9 @@ export async function numeros(diasPedido: number) {
     const p = achados.find((x) => x.slug === slug);
     return { slug, titulo: p ? sanitizeStoredPost({ title: p.title, body: '', excerpt: '', readTimeMin: 1 } as Post).title : slug, existe: !!p, n: vistas };
   });
+  const ga = await gaNumeros().catch((e) => ({ erro: e instanceof Error ? e.message : 'erro' }));
   return {
-    dias, inicio, fim, totais, serie, home, banners, popups, materias,
+    dias, inicio, fim, totais, serie, home, banners, popups, materias, ga,
     botoes: [...botoes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([nome, v]) => ({ nome, n: v })),
   };
 }
