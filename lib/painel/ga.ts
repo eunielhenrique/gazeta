@@ -27,8 +27,28 @@ async function conta(): Promise<Conta | null> {
   return c.client_email && c.private_key ? (c as Conta) : null;
 }
 
+/** Conta Google de quem administra o GA (OAuth, só leitura): dispensa adicionar o robô como Leitor. */
+type OAuth = { client_id: string; client_secret: string; refresh_token: string; email?: string };
+async function oauth(): Promise<OAuth | null> {
+  const o = await configObter<Partial<OAuth>>('ga_oauth', {});
+  return o.client_id && o.client_secret && o.refresh_token ? (o as OAuth) : null;
+}
+
 async function token(): Promise<string> {
   if (tokenCache && tokenCache.ate > Date.now() + 60_000) return tokenCache.token;
+  const o = await oauth();
+  if (o) {
+    const r = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: o.client_id, client_secret: o.client_secret, refresh_token: o.refresh_token, grant_type: 'refresh_token' }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const j = (await r.json()) as { access_token?: string; expires_in?: number; error?: string };
+    if (!j.access_token) throw new ErroPainel('A autorização da conta Google expirou: ' + (j.error || r.status));
+    tokenCache = { token: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 };
+    return j.access_token;
+  }
   const c = await conta();
   if (!c) throw new ErroPainel('sem_chave');
   const agora = Math.floor(Date.now() / 1000);
@@ -60,8 +80,9 @@ async function google<T>(url: string, corpo?: unknown): Promise<T> {
 }
 
 export async function gaEstado() {
-  const [cfg, c, cache] = await Promise.all([configObter<CfgGA>('ga', {}), conta(), configObter<Cache>('ga_cache', {})]);
-  return { cfg, robo: c?.client_email || '', cache };
+  const [cfg, c, o, cache] = await Promise.all([configObter<CfgGA>('ga', {}), conta(), oauth(), configObter<Cache>('ga_cache', {})]);
+  const google = o?.email ? o.email.replace(/^(.{2}).*@/, '$1***@') : o ? 'conta Google' : '';
+  return { cfg, robo: o ? '' : c?.client_email || '', google, cache };
 }
 
 export async function gaSalvarMedicao(medicao: unknown) {
@@ -127,9 +148,9 @@ async function periodo(prop: string, dias: number): Promise<Periodo> {
 
 /** Números do GA para a tela, atualizando o cache se tiver mais de 1 hora. */
 export async function gaNumeros() {
-  const { cfg, robo, cache } = await gaEstado();
+  const { cfg, robo, google, cache } = await gaEstado();
   const base = { medicao: cfg.medicao || '', propriedade: cfg.propriedade || '', nome: cfg.nome || '', conta: robo };
-  if (!robo) return { ...base, erro: 'sem_chave' };
+  if (!robo && !google) return { ...base, erro: 'sem_chave' };
   if (!cfg.propriedade) return { ...base, erro: 'sem_propriedade' };
   const fresco = cache.propriedade === cfg.propriedade && cache.atualizado && Date.now() - new Date(cache.atualizado).getTime() < 3600_000;
   if (fresco && cache.periodos) return { ...base, atualizado: cache.atualizado, periodos: cache.periodos, erro: cache.erro };

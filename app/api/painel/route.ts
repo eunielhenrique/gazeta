@@ -65,7 +65,7 @@ async function tratar(req: Request): Promise<NextResponse> {
     case 'banner_tempo': return json(await A.bannerTempo((await corpo(req)).segundos));
     case 'banner_tamanho': return json(await A.bannerTamanho((await corpo(req)).tamanho));
     case 'numeros': return json(await A.numeros(Number(q('dias'))));
-    case 'ga_status': { const e = await GA.gaEstado(); return json({ ...e.cfg, robo: e.robo }); }
+    case 'ga_status': { const e = await GA.gaEstado(); return json({ ...e.cfg, robo: e.robo, google: e.google }); }
     case 'ga_medicao': return json(await GA.gaSalvarMedicao((await corpo(req)).medicao));
     case 'ga_propriedades': return json(await GA.gaPropriedades());
     case 'ga_escolher': return json(await GA.gaEscolher((await corpo(req)).propriedade));

@@ -961,14 +961,15 @@ async function abrirConexaoGA(recarregar) {
       <div class="linha"><input type="text" id="gMed" placeholder="G-XXXXXXXXXX" value="${esc(st.medicao || '')}" style="flex:1;min-width:160px;text-transform:uppercase" autocomplete="off" spellcheck="false">
         <button type="button" class="btn escuro" id="gMedSalvar">Salvar código</button></div></div></div>
     <div class="passo"><span class="num">2</span><div style="flex:1;min-width:0">
-      <h3>Liberar a leitura para o painel</h3>
-      ${st.robo ? `<p class="ajuda" style="margin:2px 0 10px">Na mesma propriedade: Administrador &gt; Gerenciamento de acesso à propriedade &gt; + &gt; Adicionar usuários. Cole o e-mail abaixo, marque <b>Leitor</b>, desmarque "Notificar por e-mail" e clique em Adicionar. Ele só consegue ver os números, nunca alterar.</p>
+      <h3>${st.google ? 'Leitura liberada' : 'Liberar a leitura para o painel'}</h3>
+      ${st.google ? `<p class="ajuda" style="margin:2px 0 0">O painel lê o Analytics pela conta Google <b>${esc(st.google)}</b>, só leitura. Nada a fazer aqui: basta a propriedade da Gazeta estar nessa conta.</p>`
+      : st.robo ? `<p class="ajuda" style="margin:2px 0 10px">Na mesma propriedade: Administrador &gt; Gerenciamento de acesso à propriedade &gt; + &gt; Adicionar usuários. Cole o e-mail abaixo, marque <b>Leitor</b>, desmarque "Notificar por e-mail" e clique em Adicionar. Ele só consegue ver os números, nunca alterar.</p>
       <div class="robo"><code id="gRobo">${esc(st.robo)}</code><button type="button" class="btn" id="gCopiar">Copiar</button></div>`
       : '<p class="ajuda" style="margin:2px 0 10px;color:#B42318">O robô de leitura ainda não foi instalado no servidor.</p>'}</div></div>
     <div class="passo" style="border-bottom:0"><span class="num">3</span><div style="flex:1;min-width:0">
       <h3>Escolher a propriedade</h3>
       <p class="ajuda" style="margin:2px 0 10px">${st.propriedade ? `Conectado a <b>${esc(st.nome || st.propriedade)}</b>.` : 'Depois do passo 2, clique em verificar: o painel mostra as propriedades que já consegue ler.'}</p>
-      <div class="linha"><button type="button" class="btn prim" id="gVer" ${st.robo ? '' : 'disabled'}>Verificar acesso</button>
+      <div class="linha"><button type="button" class="btn prim" id="gVer" ${st.robo || st.google ? '' : 'disabled'}>Verificar acesso</button>
         ${st.propriedade ? '<button type="button" class="btn perigo" id="gDesc">Desconectar</button>' : ''}</div>
       <div id="gLista" style="margin-top:12px"></div></div></div>
   </div>`;
