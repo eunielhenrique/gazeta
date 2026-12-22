@@ -13,7 +13,8 @@ export default async function PublicLayout({ children }: { children: React.React
     configObter<{ medicao?: string }>('ga', {}).catch(() => ({ medicao: undefined })),
   ]);
   // Google Analytics: o código G-... é salvo no painel (Números > Conectar Google Analytics)
-  const medicao = ga.medicao && /^G-[A-Z0-9]{4,16}$/.test(ga.medicao) ? ga.medicao : '';
+  const medicao = ga.medicao && /^(G|GT|GTM)-[A-Z0-9]{4,16}$/.test(ga.medicao) ? ga.medicao : '';
+  const gtm = medicao.startsWith('GTM-');
   return (
     <div style={{ minHeight: '100vh', background: 'var(--canvas)' }}>
       <Suspense fallback={<div style={{ height: 67, borderBottom: '1px solid var(--hairline)' }} />}>
@@ -28,9 +29,12 @@ export default async function PublicLayout({ children }: { children: React.React
       </Suspense>
       {medicao && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${medicao}`} strategy="afterInteractive" />
+          {/* tag do Google: GTM-... (contêiner, como o Google entrega hoje) ou G-/GT- (gtag direto) */}
+          <Script src={gtm ? `https://www.googletagmanager.com/gtm.js?id=${medicao}` : `https://www.googletagmanager.com/gtag/js?id=${medicao}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${medicao}');`}
+            {gtm
+              ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`
+              : `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${medicao}');`}
           </Script>
         </>
       )}

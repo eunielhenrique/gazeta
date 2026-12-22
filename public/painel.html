@@ -957,8 +957,8 @@ async function abrirConexaoGA(recarregar) {
     <div class="ajuda" style="margin:0 0 20px">Feito uma vez só, por quem administra o Google Analytics da Gazeta. Ninguém passa senha para o painel.</div>
     <div class="passo"><span class="num">1</span><div style="flex:1;min-width:0">
       <h3>Código de medição do site</h3>
-      <p class="ajuda" style="margin:2px 0 10px">No <a href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener">Google Analytics</a>: Administrador &gt; Fluxos de dados &gt; o fluxo do site. Começa com G-. Se ainda não existe propriedade da Gazeta, crie uma (Administrador &gt; Criar &gt; Propriedade) com o site gazetadealphaville.com.br. Ao salvar, o painel coloca o código no site sozinho.</p>
-      <div class="linha"><input type="text" id="gMed" placeholder="G-XXXXXXXXXX" value="${esc(st.medicao || '')}" style="flex:1;min-width:160px;text-transform:uppercase" autocomplete="off" spellcheck="false">
+      <p class="ajuda" style="margin:2px 0 10px">No <a href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener">Google Analytics</a>: Administrador &gt; Fluxos de dados &gt; o fluxo do site &gt; Instruções de inclusão de tag. Começa com G- ou GTM-. Se ainda não existe propriedade da Gazeta, crie uma (Administrador &gt; Criar &gt; Propriedade) com o site gazetadealphaville.com.br. Ao salvar, o painel coloca o código no site sozinho.</p>
+      <div class="linha"><input type="text" id="gMed" placeholder="G-XXXXXXXXXX ou GTM-XXXXXXX" value="${esc(st.medicao || '')}" style="flex:1;min-width:160px;text-transform:uppercase" autocomplete="off" spellcheck="false">
         <button type="button" class="btn escuro" id="gMedSalvar">Salvar código</button></div></div></div>
     <div class="passo"><span class="num">2</span><div style="flex:1;min-width:0">
       <h3>${st.google ? 'Leitura liberada' : 'Liberar a leitura para o painel'}</h3>

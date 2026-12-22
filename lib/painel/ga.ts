@@ -87,7 +87,7 @@ export async function gaEstado() {
 
 export async function gaSalvarMedicao(medicao: unknown) {
   const m = String(medicao || '').trim().toUpperCase();
-  if (m && !/^G-[A-Z0-9]{4,16}$/.test(m)) throw new ErroPainel('O código de medição tem o formato G-XXXXXXXXXX (está em Administrador > Fluxos de dados).');
+  if (m && !/^(G|GT|GTM)-[A-Z0-9]{4,16}$/.test(m)) throw new ErroPainel('O código tem o formato G-XXXXXXXXXX ou GTM-XXXXXXX (está em Administrador > Fluxos de dados > Instruções de inclusão de tag).');
   const cfg = await configObter<CfgGA>('ga', {});
   await configGravar('ga', { ...cfg, medicao: m || undefined });
   return { medicao: m };
